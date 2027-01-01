@@ -1,0 +1,547 @@
+
+
+
+{% extends "products/base.html" %}
+
+{% block title %}Purchase Management | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.pm-wrap {
+    max-width: 1400px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.pm-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.pm-head h1 {
+    margin: 0;
+    font-size: 26px;
+    color: #172554;
+}
+
+.pm-muted {
+    color: #64748b;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.pm-actions,
+.pm-action-group,
+.pm-quick-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.pm-btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 600;
+    background: #1d4ed8;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background .15s;
+}
+
+.pm-btn:hover {
+    background: #1e40af;
+    color: #fff;
+}
+
+.pm-btn.secondary {
+    background: #475569;
+}
+
+.pm-btn.secondary:hover {
+    background: #334155;
+}
+
+.pm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.pm-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+}
+
+.pm-card small {
+    color: #64748b;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.pm-number {
+    font-size: 30px;
+    font-weight: 700;
+    color: #172554;
+    margin-top: 8px;
+}
+
+.pm-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.pm-section h2 {
+    font-size: 18px;
+    margin: 0 0 15px;
+    color: #172554;
+}
+
+.pm-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pm-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+.pm-table th,
+.pm-table td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.pm-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pm-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.pm-link {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pm-link:hover {
+    text-decoration: underline;
+}
+
+.pm-grn-number {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.pm-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pm-status-draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.pm-status-posted {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.pm-status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.pm-post-btn {
+    background: #15803d;
+    color: #fff;
+    border: 0;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pm-post-btn:hover {
+    background: #166534;
+}
+
+.pm-inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.pm-empty {
+    text-align: center !important;
+    color: #64748b;
+    padding: 30px !important;
+}
+
+.pm-quick-links p {
+    margin: 0;
+}
+
+.pm-count-note {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.pm-message {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.pm-message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.pm-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.pm-message.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.pm-message.info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.pm-message.debug {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+@media (max-width: 650px) {
+    .pm-wrap {
+        padding: 0 10px;
+        margin-top: 15px;
+    }
+
+    .pm-head h1 {
+        font-size: 22px;
+    }
+
+    .pm-card {
+        padding: 15px;
+    }
+
+    .pm-number {
+        font-size: 25px;
+    }
+
+    .pm-section {
+        padding: 14px;
+    }
+
+    .pm-actions {
+        width: 100%;
+    }
+
+    .pm-actions .pm-btn {
+        text-align: center;
+    }
+}
+</style>
+
+<div class="pm-wrap">
+
+    <!-- DJANGO MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="pm-message {{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- PAGE HEADER -->
+    <div class="pm-head">
+        <div>
+            <h1>Purchase Management</h1>
+            <p class="pm-muted">
+                Supplier and goods receipt management
+            </p>
+        </div>
+
+        <div class="pm-actions">
+
+            <a class="pm-btn secondary"
+               href="{% url 'purchase_management:supplier_list' %}">
+                Suppliers
+            </a>
+
+            {% if can_create_grn %}
+                <a class="pm-btn"
+                   href="{% url 'purchase_management:grn_create' %}">
+                    + Create GRN
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- DASHBOARD SUMMARY -->
+    <div class="pm-grid">
+
+        <div class="pm-card">
+            <small>Active Suppliers</small>
+            <div class="pm-number">
+                {{ active_suppliers|default:0 }}
+            </div>
+        </div>
+
+        <div class="pm-card">
+            <small>Total GRNs</small>
+            <div class="pm-number">
+                {{ total_grns|default:0 }}
+            </div>
+        </div>
+
+        <div class="pm-card">
+            <small>Draft GRNs</small>
+            <div class="pm-number">
+                {{ draft_grns|default:0 }}
+            </div>
+        </div>
+
+        <div class="pm-card">
+            <small>Posted GRNs</small>
+            <div class="pm-number">
+                {{ posted_grns|default:0 }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT GOODS RECEIPTS -->
+    <div class="pm-section">
+
+        <h2>Recent Goods Receipts</h2>
+
+        <div class="pm-table-wrap">
+            <table class="pm-table">
+
+                <thead>
+                    <tr>
+                        <th>GRN Number</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Warehouse</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for grn in recent_grns %}
+
+                        <tr>
+
+                            <td>
+                                <span class="pm-grn-number">
+                                    {{ grn.grn_number }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ grn.grn_date|date:"d-m-Y" }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ grn.supplier.name|default:"-" }}
+                                </strong>
+                                <br>
+                                <small class="pm-muted">
+                                    {{ grn.supplier.supplier_code|default:"-" }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ grn.get_warehouse_display|default:grn.warehouse }}
+                            </td>
+
+                            <td>
+                                {% if grn.status == "DRAFT" %}
+                                    <span class="pm-status pm-status-draft">
+                                        DRAFT
+                                    </span>
+
+                                {% elif grn.status == "POSTED" %}
+                                    <span class="pm-status pm-status-posted">
+                                        POSTED
+                                    </span>
+
+                                {% elif grn.status == "CANCELLED" %}
+                                    <span class="pm-status pm-status-cancelled">
+                                        CANCELLED
+                                    </span>
+
+                                {% else %}
+                                    <span class="pm-status pm-status-draft">
+                                        {{ grn.get_status_display|default:grn.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="pm-action-group">
+
+                                    <a class="pm-link"
+                                       href="{% url 'purchase_management:grn_print' grn.pk %}"
+                                       target="_blank"
+                                       rel="noopener">
+                                        View / Print
+                                    </a>
+
+                                    {% if grn.status == "DRAFT" %}
+
+                                        {% if can_edit_grn %}
+                                            <a class="pm-link"
+                                               href="{% url 'purchase_management:grn_edit' grn.pk %}">
+                                                Edit
+                                            </a>
+                                        {% endif %}
+
+                                        {% if can_post_grn %}
+                                            <form method="post"
+                                                  action="{% url 'purchase_management:grn_post' grn.pk %}"
+                                                  class="pm-inline-form"
+                                                  onsubmit="return confirm('Are you sure you want to POST this GRN? This will update warehouse stock.');">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="pm-post-btn">
+                                                    POST GRN
+                                                </button>
+
+                                            </form>
+                                        {% endif %}
+
+                                    {% elif grn.status == "POSTED" %}
+
+                                        <span style="color:#15803d; font-size:11px; font-weight:700;">
+                                            STOCK UPDATED
+                                        </span>
+
+                                    {% elif grn.status == "CANCELLED" %}
+
+                                        <span style="color:#991b1b; font-size:11px; font-weight:700;">
+                                            CANCELLED
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="pm-empty">
+                                No goods receipts have been created yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pm-count-note">
+            Showing the latest 10 goods receipts available to your account.
+        </div>
+
+        <p style="margin-top:18px;">
+            <a class="pm-link"
+               href="{% url 'purchase_management:grn_list' %}">
+                View All Goods Receipts →
+            </a>
+        </p>
+
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="pm-section">
+
+        <h2>Quick Links</h2>
+
+        <div class="pm-quick-links">
+
+            {% if can_add_supplier %}
+                <p>
+                    <a class="pm-link"
+                       href="{% url 'purchase_management:supplier_create' %}">
+                        + Add New Supplier
+                    </a>
+                </p>
+            {% endif %}
+
+            <p>
+                <a class="pm-link"
+                   href="{% url 'purchase_management:supplier_list' %}">
+                    View Suppliers
+                </a>
+            </p>
+
+            <p>
+                <a class="pm-link"
+                   href="{% url 'purchase_management:grn_list' %}">
+                    View GRN Register
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

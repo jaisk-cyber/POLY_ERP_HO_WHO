@@ -1,0 +1,520 @@
+{% extends "products/base.html" %}
+
+{% block title %}{{ page_title|default:"Create Delivery Challan" }} | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.dc-page {
+    max-width: 1450px;
+    margin: 25px auto;
+    padding: 0 20px 40px;
+    color: #253247;
+}
+
+.dc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.dc-title {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.dc-subtitle {
+    color: #778397;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.dc-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 17px;
+    border-radius: 7px;
+    border: 1px solid #dce2eb;
+    background: white;
+    color: #334155;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.dc-btn:hover { background: #f1f5f9; }
+
+.dc-btn-primary {
+    background: #174ea6;
+    border-color: #174ea6;
+    color: white;
+}
+.dc-btn-primary:hover { background: #123e87; color: white; }
+
+.dc-btn-danger {
+    color: #c03939;
+    border-color: #f0cccc;
+}
+
+.dc-card {
+    background: white;
+    border: 1px solid #e4e9f0;
+    border-radius: 11px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.dc-card-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid #edf0f4;
+    background: #fafbfd;
+}
+
+.dc-card-header h3 {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.dc-card-body { padding: 22px; }
+
+.dc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.dc-field { min-width: 0; }
+
+.dc-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #435168;
+}
+
+.dc-field input,
+.dc-field select,
+.dc-field textarea {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #dce2eb;
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 13px;
+    background: #fff;
+    color: #253247;
+}
+
+.dc-field textarea { min-height: 85px; resize: vertical; }
+
+.dc-field input:focus,
+.dc-field select:focus,
+.dc-field textarea:focus {
+    outline: none;
+    border-color: #3977ca;
+    box-shadow: 0 0 0 3px rgba(57,119,202,.10);
+}
+
+.dc-field input[readonly] {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.dc-required { color: #dc4444; }
+
+.dc-error { color: #c03939; font-size: 12px; margin-top: 5px; }
+
+.dc-help { font-size: 11px; color: #8792a3; margin-top: 5px; }
+
+.dc-alert {
+    padding: 13px 16px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.dc-alert-error {
+    background: #fff0f0;
+    border: 1px solid #f3cccc;
+    color: #a52d2d;
+}
+
+.dc-table-wrap { width: 100%; overflow-x: auto; }
+
+.dc-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.dc-table th {
+    background: #f5f7fa;
+    color: #64748b;
+    padding: 12px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    text-align: left;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.dc-table td {
+    padding: 11px 9px;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: top;
+}
+
+.dc-table input,
+.dc-table select,
+.dc-table textarea {
+    width: 100%;
+    min-width: 90px;
+    min-height: 37px;
+    border: 1px solid #dce2eb;
+    border-radius: 5px;
+    padding: 7px;
+    font-size: 12px;
+}
+
+.dc-item-row:hover { background: #fafcff; }
+.dc-item-row.dc-deleted { display: none; }
+
+.dc-item-number {
+    font-weight: 750;
+    color: #64748b;
+    padding-top: 19px !important;
+}
+
+.dc-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dc-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dc-notice { color: #718096; font-size: 12px; }
+
+.dc-footer {
+    padding: 18px 22px;
+    background: #fafbfd;
+    border-top: 1px solid #edf0f4;
+}
+
+.dc-hidden { display: none !important; }
+
+.dc-order-banner {
+    background: #eef5ff;
+    border: 1px solid #cddff7;
+    border-radius: 9px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 13px;
+}
+
+.dc-order-banner strong { color: #174ea6; }
+
+@media(max-width: 900px) {
+    .dc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media(max-width: 600px) {
+    .dc-page { padding: 0 11px 25px; }
+    .dc-title { font-size: 21px; }
+    .dc-grid { grid-template-columns: 1fr; }
+    .dc-card-body { padding: 15px; }
+    .dc-actions, .dc-actions .dc-btn { width: 100%; }
+}
+</style>
+
+<div class="dc-page">
+
+    <!-- HEADER -->
+    <div class="dc-header">
+        <div>
+            <h1 class="dc-title">
+                {{ page_title|default:"Create Delivery Challan" }}
+            </h1>
+            <div class="dc-subtitle">
+                Prepare a delivery order against an approved Sales Order.
+            </div>
+        </div>
+
+        <a href="{% url 'sales_management:delivery_challan_list' %}" class="dc-btn">
+            ← Back to Delivery Challans
+        </a>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="dc-alert {% if message.tags == 'error' %}dc-alert-error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ORDER BANNER -->
+    {% if order %}
+    <div class="dc-order-banner">
+        <div><strong>Sales Order:</strong> {{ order.order_number }}</div>
+        <div><strong>Customer:</strong> {{ order.customer.company_name }}</div>
+        <div><strong>Warehouse:</strong> {{ order.warehouse }}</div>
+        <div><strong>Order Date:</strong> {{ order.order_date|date:"d-m-Y" }}</div>
+        <div><strong>Pending Qty:</strong> {{ order.pending_quantity|floatformat:3 }}</div>
+    </div>
+    {% endif %}
+
+    <!-- FORM ERRORS -->
+    {% if form.non_field_errors or formset.non_form_errors %}
+        <div class="dc-alert dc-alert-error">
+            <strong>Please correct the following errors:</strong>
+            {{ form.non_field_errors }}
+            {{ formset.non_form_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post" id="deliveryChallanForm" novalidate>
+        {% csrf_token %}
+
+        <!-- ============================== -->
+        <!-- CHALLAN DETAILS -->
+        <!-- ============================== -->
+        <section class="dc-card">
+            <div class="dc-card-header">
+                <h3>01. Delivery Challan Details</h3>
+            </div>
+            <div class="dc-card-body">
+                <div class="dc-grid">
+                    {% for field in form %}
+                        {% if field.is_hidden %}
+                            {{ field }}
+                        {% else %}
+                            <div class="dc-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="dc-required">*</span>
+                                    {% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="dc-help">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="dc-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== -->
+        <!-- ITEMS -->
+        <!-- ============================== -->
+        <section class="dc-card">
+            <div class="dc-card-header">
+                <div class="dc-bottom">
+                    <div>
+                        <h3>02. Delivery Products</h3>
+                        <div class="dc-subtitle">
+                            Select products from the Sales Order and enter dispatch quantities.
+                        </div>
+                    </div>
+                    <button type="button" class="dc-btn dc-btn-primary" id="addProductRow">
+                        + Add Product
+                    </button>
+                </div>
+            </div>
+            <div class="dc-card-body">
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                    <div class="dc-alert dc-alert-error">{{ formset.non_form_errors }}</div>
+                {% endif %}
+
+                <div class="dc-table-wrap">
+                    <table class="dc-table">
+                        <thead>
+                            <tr>
+                                <th style="width:45px;">#</th>
+                                {% for field in formset.empty_form.visible_fields %}
+                                    {% if field.name != "DELETE" %}
+                                        <th>
+                                            {{ field.label }}
+                                            {% if field.field.required %}
+                                                <span class="dc-required">*</span>
+                                            {% endif %}
+                                        </th>
+                                    {% endif %}
+                                {% endfor %}
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productRows">
+                            {% for item_form in formset %}
+                                <tr class="dc-item-row">
+                                    <td class="dc-item-number">{{ forloop.counter }}</td>
+                                    {% for hidden in item_form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+                                    {% for field in item_form.visible_fields %}
+                                        {% if field.name != "DELETE" %}
+                                            <td>
+                                                {{ field }}
+                                                {% for error in field.errors %}
+                                                    <div class="dc-error">{{ error }}</div>
+                                                {% endfor %}
+                                            </td>
+                                        {% else %}
+                                            <td class="dc-hidden">{{ field }}</td>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <td>
+                                        <button type="button" class="dc-btn dc-btn-danger remove-product">
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="20">
+                                        No product rows available. Click Add Product to begin.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="dc-notice" style="margin-top:14px;">
+                    Each product must have a valid dispatch quantity not exceeding the pending quantity.
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== -->
+        <!-- ACTIONS -->
+        <!-- ============================== -->
+        <section class="dc-card">
+            <div class="dc-footer">
+                <div class="dc-actions">
+                    <a href="{% url 'sales_management:delivery_challan_list' %}" class="dc-btn">
+                        Cancel
+                    </a>
+                    <button type="submit" class="dc-btn dc-btn-primary" id="saveChallan">
+                        {% if challan %}Update Delivery Challan{% else %}Save Delivery Challan{% endif %}
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </form>
+</div>
+
+<!-- EMPTY FORM TEMPLATE -->
+<template id="emptyProductTemplate">
+    <tr class="dc-item-row">
+        <td class="dc-item-number"></td>
+        {% for hidden in formset.empty_form.hidden_fields %}
+            {{ hidden }}
+        {% endfor %}
+        {% for field in formset.empty_form.visible_fields %}
+            {% if field.name != "DELETE" %}
+                <td>{{ field }}</td>
+            {% else %}
+                <td class="dc-hidden">{{ field }}</td>
+            {% endif %}
+        {% endfor %}
+        <td>
+            <button type="button" class="dc-btn dc-btn-danger remove-product">Remove</button>
+        </td>
+    </tr>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rowsContainer = document.getElementById("productRows");
+    const addButton = document.getElementById("addProductRow");
+    const template = document.getElementById("emptyProductTemplate");
+    const form = document.getElementById("deliveryChallanForm");
+    const saveButton = document.getElementById("saveChallan");
+
+    if (!rowsContainer || !addButton || !template || !form) return;
+
+    const prefix = "{{ formset.prefix|escapejs }}";
+    const totalForms = document.getElementById("id_" + prefix + "-TOTAL_FORMS");
+    if (!totalForms) return;
+
+    function updateRowNumbers() {
+        const rows = rowsContainer.querySelectorAll(".dc-item-row:not(.dc-deleted)");
+        rows.forEach(function (row, index) {
+            const numberCell = row.querySelector(".dc-item-number");
+            if (numberCell) numberCell.textContent = index + 1;
+        });
+    }
+
+    function addProductRow() {
+        const index = parseInt(totalForms.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        const temporary = document.createElement("tbody");
+        temporary.innerHTML = html.trim();
+        const newRow = temporary.firstElementChild;
+        if (!newRow) return;
+        rowsContainer.appendChild(newRow);
+        totalForms.value = index + 1;
+        updateRowNumbers();
+    }
+
+    function removeProductRow(button) {
+        const row = button.closest(".dc-item-row");
+        if (!row) return;
+        const deleteInput = row.querySelector('input[name$="-DELETE"]');
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.classList.add("dc-deleted");
+        } else {
+            row.remove();
+        }
+        updateRowNumbers();
+    }
+
+    addButton.addEventListener("click", addProductRow);
+    rowsContainer.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-product");
+        if (button) removeProductRow(button);
+    });
+
+    form.addEventListener("submit", function () {
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+        }
+    });
+
+    updateRowNumbers();
+});
+</script>
+
+{% endblock %}

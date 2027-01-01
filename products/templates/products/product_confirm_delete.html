@@ -1,0 +1,20 @@
+{% extends "products/base.html" %}
+{% block title %}Delete Product | Product Master{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'products:product_list' %}">Product Master</a>
+    <span>/</span>
+    <span>Delete</span>
+</div>
+<section class="panel confirm-panel">
+    <div class="confirm-icon">!</div>
+    <h1>Delete this product?</h1>
+    <p>You are about to delete <strong>{{ product.code }} — {{ product.name }}</strong>. This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <a class="btn btn-secondary" href="{% url 'products:product_list' %}">Cancel</a>
+        <button class="btn btn-danger" type="submit">Yes, delete product</button>
+    </form>
+</section>
+{% endblock %}

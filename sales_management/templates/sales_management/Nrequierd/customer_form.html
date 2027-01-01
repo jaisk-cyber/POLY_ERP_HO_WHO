@@ -1,0 +1,162 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}Add Customer | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.customer-form-wrap {
+    max-width: 750px;
+    margin: 15px auto;
+}
+
+.customer-form-card {
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.customer-form-title {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 23px;
+}
+
+.customer-form-subtitle {
+    margin-bottom: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.customer-field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.customer-field label {
+    color: #334155;
+    font-weight: 650;
+}
+
+.customer-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+}
+
+.customer-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+
+.required {
+    color: #dc2626;
+}
+
+.form-error {
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.customer-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.customer-submit,
+.customer-cancel {
+    padding: 10px 17px;
+    border-radius: 7px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.customer-submit {
+    border: 0;
+    background: #2563eb;
+    color: white;
+}
+
+.customer-cancel {
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #334155;
+}
+
+</style>
+
+<div class="customer-form-wrap">
+
+    <div class="customer-form-card">
+
+        <h1 class="customer-form-title">
+            {% if form.instance.pk %}
+                Edit Customer
+            {% else %}
+                Add New Customer
+            {% endif %}
+        </h1>
+
+        <p class="customer-form-subtitle">
+            Enter the customer name. Customer code will be generated automatically.
+        </p>
+
+        <form method="post" novalidate>
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="customer-field">
+
+                <label for="{{ form.company_name.id_for_label }}">
+                    Customer Name <span class="required">*</span>
+                </label>
+
+                {{ form.company_name }}
+
+                {% for error in form.company_name.errors %}
+                    <small class="form-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+
+            <div class="customer-form-actions">
+
+                <a href="{% url 'sales_management:customer_list' %}"
+                   class="customer-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="customer-submit">
+                    Save Customer
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

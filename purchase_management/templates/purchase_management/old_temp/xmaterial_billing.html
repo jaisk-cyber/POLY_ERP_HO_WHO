@@ -1,0 +1,268 @@
+{% extends "products/base.html" %}
+{% load humanize %}
+
+{% block title %}Material Billing Register | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.mb-page { max-width: 1600px; margin: auto; padding: 22px; color: #243247; }
+.mb-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
+.mb-header h1 { margin: 0; font-size: 25px; color: #172554; }
+.mb-subtitle { color: #64748b; margin-top: 5px; font-size: 13px; }
+.mb-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+.mb-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.mb-field { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.mb-field label { font-size: 13px; font-weight: 600; color: #334155; }
+.mb-field input, .mb-field select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
+.mb-btn { display: inline-block; padding: 9px 14px; border-radius: 7px; text-decoration: none; border: 0; cursor: pointer; font-weight: 600; font-size: 13px; }
+.mb-primary { background: #155eef; color: white; }
+.mb-primary:hover { background: #124bd8; color: white; }
+.mb-secondary { background: #eef2f7; color: #334155; }
+.mb-secondary:hover { background: #dfe6ef; }
+.mb-muted { color: #64748b; }
+.mb-stats { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 14px; }
+.mb-stat-label { color: #64748b; font-size: 13px; }
+.mb-stat-value { font-size: 23px; font-weight: 700; margin-top: 7px; color: #172554; }
+.mb-table-wrap { overflow-x: auto; }
+.mb-table { width: 100%; border-collapse: collapse; min-width: 1250px; }
+.mb-table th, .mb-table td { padding: 12px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; font-size: 13px; }
+.mb-table th { background: #f8fafc; color: #475569; white-space: nowrap; font-weight: 700; }
+.mb-table tbody tr:hover { background: #fafcff; }
+.mb-main { font-weight: 700; color: #1e293b; }
+.mb-sub { color: #64748b; margin-top: 4px; font-size: 12px; }
+.mb-number { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mb-badge { display: inline-block; padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.mb-unbilled { background: #fee2e2; color: #991b1b; }
+.mb-partial { background: #fef3c7; color: #92400e; }
+.mb-full { background: #dcfce7; color: #166534; }
+.mb-quality-pending { background: #fef3c7; color: #92400e; }
+.mb-quality-accepted { background: #dcfce7; color: #166534; }
+.mb-quality-rejected { background: #fee2e2; color: #991b1b; }
+.mb-quality-deviation { background: #ffedd5; color: #9a3412; }
+.mb-quality-na { background: #f1f5f9; color: #475569; }
+.mb-invoice { margin-bottom: 9px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0; }
+.mb-invoice:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.mb-empty { text-align: center; padding: 35px; color: #64748b; font-size: 13px; }
+@media (max-width: 700px) {
+    .mb-page { padding: 12px; }
+    .mb-stats { grid-template-columns: 1fr; }
+    .mb-header h1 { font-size: 21px; }
+}
+</style>
+
+<div class="mb-page">
+
+    <div class="mb-header">
+        <div>
+            <h1>Material Billing Register</h1>
+            <div class="mb-subtitle">
+                Track supplier invoices, GRN material billing and quality status.
+            </div>
+        </div>
+        <a class="mb-btn mb-secondary"
+           href="{% url 'purchase_management:dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="mb-card">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- FILTERS -->
+    <div class="mb-card">
+        <form method="get" class="mb-filters">
+
+            <div class="mb-field">
+                <label for="status">Billing Status</label>
+                <select name="status" id="status">
+                    <option value="">All Billing Status</option>
+                    <option value="UNBILLED"
+                        {% if selected_status == "UNBILLED" %}selected{% endif %}>
+                        Unbilled
+                    </option>
+                    <option value="PARTIALLY_BILLED"
+                        {% if selected_status == "PARTIALLY_BILLED" %}selected{% endif %}>
+                        Partially Billed
+                    </option>
+                    <option value="FULLY_BILLED"
+                        {% if selected_status == "FULLY_BILLED" %}selected{% endif %}>
+                        Fully Billed
+                    </option>
+                </select>
+            </div>
+
+            <div class="mb-field" style="min-width:260px;">
+                <label for="q">Search</label>
+                <input type="text"
+                       name="q"
+                       id="q"
+                       value="{{ search|default:'' }}"
+                       placeholder="GRN, supplier, invoice, material...">
+            </div>
+
+            <button type="submit" class="mb-btn mb-primary">Search</button>
+            <a href="{% url 'purchase_management:material_billing' %}"
+               class="mb-btn mb-secondary">Reset</a>
+        </form>
+    </div>
+
+    <!-- STATS -->
+    <div class="mb-card">
+        <div class="mb-stats">
+            <div>
+                <div class="mb-stat-label">Total Received</div>
+                <div class="mb-stat-value">
+                    {{ total_received|default:0|floatformat:3|intcomma }} KG
+                </div>
+            </div>
+            <div>
+                <div class="mb-stat-label">Total Billed</div>
+                <div class="mb-stat-value">
+                    {{ total_billed|default:0|floatformat:3|intcomma }} KG
+                </div>
+            </div>
+            <div>
+                <div class="mb-stat-label">Total Unbilled</div>
+                <div class="mb-stat-value">
+                    {{ total_unbilled|default:0|floatformat:3|intcomma }} KG
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="mb-card">
+        <div class="mb-table-wrap">
+            <table class="mb-table">
+                <thead>
+                    <tr>
+                        <th>GRN Number / Date</th>
+                        <th>Supplier</th>
+                        <th>Material</th>
+                        <th>Batch / Lot</th>
+                        <th class="mb-number">Received Qty</th>
+                        <th class="mb-number">Billed Qty</th>
+                        <th class="mb-number">Unbilled Qty</th>
+                        <th>Billing Status</th>
+                        <th>Quality Status</th>
+                        <th>Supplier Invoice Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td>
+                                <div class="mb-main">
+                                    {{ row.item.receipt.grn_number }}
+                                </div>
+                                <div class="mb-sub">
+                                    {{ row.item.receipt.grn_date|date:"d-m-Y" }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="mb-main">
+                                    {{ row.item.receipt.supplier.name }}
+                                </div>
+                                <div class="mb-sub">
+                                    {{ row.item.receipt.supplier.supplier_code }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="mb-main">{{ row.item.product.code }}</div>
+                                <div class="mb-sub">{{ row.item.product.name }}</div>
+                            </td>
+
+                            <td>{{ row.item.batch_lot_number|default:"—" }}</td>
+
+                            <td class="mb-number">
+                                {{ row.received_quantity|floatformat:3 }}
+                            </td>
+
+                            <td class="mb-number">
+                                {{ row.billed_quantity|floatformat:3 }}
+                            </td>
+
+                            <td class="mb-number">
+                                <strong>{{ row.unbilled_quantity|floatformat:3 }}</strong>
+                            </td>
+
+                            <td>
+                                {% if row.billing_status == "FULLY_BILLED" %}
+                                    <span class="mb-badge mb-full">Fully Billed</span>
+                                {% elif row.billing_status == "PARTIALLY_BILLED" %}
+                                    <span class="mb-badge mb-partial">Partially Billed</span>
+                                {% else %}
+                                    <span class="mb-badge mb-unbilled">Unbilled</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if row.quality_code == "ACCEPTED" %}
+                                    <span class="mb-badge mb-quality-accepted">Accepted</span>
+                                {% elif row.quality_code == "REJECTED" %}
+                                    <span class="mb-badge mb-quality-rejected">Rejected</span>
+                                {% elif row.quality_code == "DEVIATION" %}
+                                    <span class="mb-badge mb-quality-deviation">Deviation</span>
+                                {% elif row.quality_code == "PENDING" %}
+                                    <span class="mb-badge mb-quality-pending">Pending</span>
+                                {% else %}
+                                    <span class="mb-badge mb-quality-na">Not Required</span>
+                                {% endif %}
+
+                                {% if row.quality_remarks %}
+                                    <div class="mb-sub">{{ row.quality_remarks }}</div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% for allocation in row.item.invoice_allocations.all %}
+                                    <div class="mb-invoice">
+                                        <div class="mb-main">
+                                            {{ allocation.invoice.invoice_number }}
+                                        </div>
+                                        <div class="mb-sub">
+                                            Date: {{ allocation.invoice.invoice_date|date:"d-m-Y" }}
+                                        </div>
+                                        <div class="mb-sub">
+                                            Billed: {{ allocation.billed_quantity|floatformat:3 }} KG
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <span class="mb-muted">No invoice recorded</span>
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                {% if row.unbilled_quantity > 0 %}
+                                    <a class="mb-btn mb-primary"
+                                       href="{% url 'purchase_management:invoice_create' row.item.receipt.id %}">
+                                        Add Invoice
+                                    </a>
+                                {% else %}
+                                    <span class="mb-badge mb-full">Fully Billed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="11" class="mb-empty">
+                                No material billing records found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,537 @@
+{% extends "products/base.html" %}
+
+{% block title %}GRN Register | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.grn-list-wrap {
+    max-width: 1500px;
+    margin: 25px auto;
+    padding: 0 15px;
+    color: #243247;
+}
+
+.grn-list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.grn-list-head h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #172554;
+    font-weight: 750;
+}
+
+.grn-list-muted {
+    color: #64748b;
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+.grn-list-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.grn-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #1d4ed8;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.grn-btn:hover {
+    background: #1e40af;
+    color: #fff;
+}
+
+.grn-btn-secondary {
+    background: #475569;
+}
+
+.grn-btn-secondary:hover {
+    background: #334155;
+}
+
+.grn-btn-success {
+    background: #15803d;
+}
+
+.grn-btn-success:hover {
+    background: #166534;
+}
+
+.grn-filter-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.grn-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 170px;
+    flex: 1;
+}
+
+.grn-filter-field label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.grn-filter-field input,
+.grn-filter-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+}
+
+.grn-table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.grn-table-scroll {
+    overflow-x: auto;
+}
+
+.grn-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1250px;
+}
+
+.grn-table th,
+.grn-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.grn-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 800;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.grn-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.grn-number-cell {
+    text-align: right !important;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.grn-supplier-name {
+    font-weight: 700;
+    color: #344054;
+}
+
+.grn-supplier-code {
+    display: block;
+    color: #64748b;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.grn-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.grn-status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.grn-status-receiving {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.grn-status-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.grn-status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.grn-status-default {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.grn-bill-unbilled {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.grn-bill-partial {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.grn-bill-full {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.grn-link {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.grn-link:hover {
+    text-decoration: underline;
+}
+
+.grn-link-billing {
+    color: #0284c7;
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.grn-link-billing:hover {
+    text-decoration: underline;
+}
+
+.grn-inline-form {
+    display: inline;
+}
+
+.grn-post-btn {
+    background: #15803d;
+    color: #fff;
+    border: 0;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.grn-post-btn:hover {
+    background: #166534;
+}
+
+.grn-empty {
+    text-align: center !important;
+    padding: 45px !important;
+    color: #64748b;
+}
+
+.grn-pagination-note {
+    padding: 13px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.grn-msg {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.grn-msg-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.grn-msg-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.grn-msg-info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.grn-actions-cell {
+    white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+    .grn-list-wrap {
+        padding: 0 10px;
+        margin: 15px auto;
+    }
+
+    .grn-list-head {
+        align-items: flex-start;
+    }
+
+    .grn-list-head h1 {
+        font-size: 21px;
+    }
+
+    .grn-list-actions {
+        width: 100%;
+    }
+
+    .grn-list-actions .grn-btn {
+        flex: 1;
+    }
+
+    .grn-filter-field {
+        min-width: 100%;
+    }
+
+    .grn-filter-card .grn-btn {
+        flex: 1;
+    }
+}
+</style>
+
+<div class="grn-list-wrap">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="grn-msg
+                {% if message.tags == 'error' %}
+                    grn-msg-error
+                {% elif message.tags == 'success' %}
+                    grn-msg-success
+                {% else %}
+                    grn-msg-info
+                {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="grn-list-head">
+        <div>
+            <h1>Goods Receipt Notes</h1>
+            <p class="grn-list-muted">
+                Manage goods receipts, stock posting, supplier billing
+                and unbilled quantities.
+            </p>
+        </div>
+        <div class="grn-list-actions">
+            <a class="grn-btn grn-btn-secondary"
+               href="{% url 'purchase_management:material_billing' %}">
+                Billing Register
+            </a>
+        </div>
+    </div>
+
+    <form method="get"
+          action="{% url 'purchase_management:grn_list' %}"
+          class="grn-filter-card">
+
+        <div class="grn-filter-field">
+            <label for="q">Search GRN</label>
+            <input type="text"
+                   id="q"
+                   name="q"
+                   value="{{ search|default:'' }}"
+                   placeholder="GRN, supplier, PO or product">
+        </div>
+
+        <div class="grn-filter-field">
+            <label for="status">GRN Status</label>
+            <select id="status" name="status">
+                <option value="">All Statuses</option>
+                <option value="PENDING"
+                    {% if selected_status == "PENDING" %}selected{% endif %}>
+                    Pending
+                </option>
+                <option value="RECEIVING"
+                    {% if selected_status == "RECEIVING" %}selected{% endif %}>
+                    Receiving
+                </option>
+                <option value="COMPLETED"
+                    {% if selected_status == "COMPLETED" %}selected{% endif %}>
+                    Completed
+                </option>
+                <option value="CANCELLED"
+                    {% if selected_status == "CANCELLED" %}selected{% endif %}>
+                    Cancelled
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="grn-btn">Filter</button>
+        <a class="grn-btn grn-btn-secondary"
+           href="{% url 'purchase_management:grn_list' %}">
+            Clear
+        </a>
+    </form>
+
+    <div class="grn-table-card">
+        <div class="grn-table-scroll">
+            <table class="grn-table">
+                <thead>
+                    <tr>
+                        <th>GRN Number</th>
+                        <th>GRN Date</th>
+                        <th>Supplier</th>
+                        <th>Warehouse</th>
+                        <th>GRN Status</th>
+                        <th>Received Qty</th>
+                        <th>Billed Qty</th>
+                        <th>Unbilled Qty</th>
+                        <th>Billing Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grn in grns %}
+                        <tr>
+                            <td><strong>{{ grn.grn_number }}</strong></td>
+                            <td>{{ grn.grn_date|date:"d-m-Y" }}</td>
+                            <td>
+                                <span class="grn-supplier-name">
+                                    {{ grn.supplier.name|default:"-" }}
+                                </span>
+                                <span class="grn-supplier-code">
+                                    {{ grn.supplier.supplier_code|default:"-" }}
+                                </span>
+                            </td>
+                            <td>{{ grn.get_warehouse_display|default:grn.warehouse }}</td>
+
+                            <td>
+                                {% if grn.status == "PENDING" %}
+                                    <span class="grn-status grn-status-pending">PENDING</span>
+                                {% elif grn.status == "RECEIVING" %}
+                                    <span class="grn-status grn-status-receiving">RECEIVING</span>
+                                {% elif grn.status == "COMPLETED" %}
+                                    <span class="grn-status grn-status-completed">COMPLETED</span>
+                                {% elif grn.status == "CANCELLED" %}
+                                    <span class="grn-status grn-status-cancelled">CANCELLED</span>
+                                {% else %}
+                                    <span class="grn-status grn-status-default">{{ grn.status }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="grn-number-cell">
+                                {{ grn.total_received|floatformat:3 }}
+                            </td>
+                            <td class="grn-number-cell">
+                                {{ grn.total_billed|floatformat:3 }}
+                            </td>
+                            <td class="grn-number-cell">
+                                {{ grn.total_unbilled|floatformat:3 }}
+                            </td>
+
+                            <td>
+                                {% if grn.billing_status == "UNBILLED" %}
+                                    <span class="grn-status grn-bill-unbilled">UNBILLED</span>
+                                {% elif grn.billing_status == "PARTIALLY_BILLED" %}
+                                    <span class="grn-status grn-bill-partial">PARTIALLY BILLED</span>
+                                {% elif grn.billing_status == "FULLY_BILLED" %}
+                                    <span class="grn-status grn-bill-full">FULLY BILLED</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="grn-actions-cell">
+                                {# ---------- VIEW / PRINT ---------- #}
+                                <a class="grn-link"
+                                   href="{% url 'purchase_management:grn_print' grn.pk %}"
+                                   target="_blank">
+                                    View / Print
+                                </a>
+
+                                {# ---------- RECEIVE (PENDING / RECEIVING / CLARIFICATION) ---------- #}
+                                {% if grn.status == "PENDING" or grn.status == "RECEIVING" or grn.status == "CLARIFICATION_REQUIRED" %}
+                                    &nbsp;|&nbsp;
+                                    <a class="grn-link"
+                                       href="{% url 'purchase_management:grn_receive' grn_pk=grn.pk %}">
+                                        {% if grn.status == "RECEIVING" %}Continue Receiving{% else %}Receive{% endif %}
+                                    </a>
+                                {% endif %}
+
+                                {# ---------- COMPLETED actions ---------- #}
+                                {% if grn.status == "COMPLETED" %}
+                                    <br>
+                                    {% if can_update_quality and grn.total_deviation > 0 %}
+                                        <a class="grn-link"
+                                           href="{% url 'purchase_management:grn_quality_update' grn.pk %}">
+                                            Quality Update
+                                        </a>
+                                        &nbsp;|&nbsp;
+                                    {% endif %}
+                                    {% if can_update_billing %}
+                                        <a class="grn-link-billing"
+                                           href="{% url 'purchase_management:material_billing' %}?q={{ grn.grn_number|urlencode }}">
+                                            Update Billing
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10" class="grn-empty">
+                                <strong>No GRNs found.</strong>
+                                <p>
+                                    GRNs are automatically created when a
+                                    Purchase Order is saved.
+                                </p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grn-pagination-note">
+            Showing {{ grns|length }}
+            GRN{{ grns|length|pluralize }}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

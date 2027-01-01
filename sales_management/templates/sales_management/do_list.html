@@ -1,0 +1,568 @@
+{% extends "products/base.html" %}
+
+{% block title %}Delivery Orders | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.do-list-page {
+    max-width: 1550px;
+    margin: 25px auto;
+    padding: 0 20px 45px;
+    color: #263445;
+}
+
+.do-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.do-list-header h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.do-list-subtitle {
+    margin-top: 6px;
+    color: #718096;
+    font-size: 13px;
+}
+
+.do-primary-btn,
+.do-secondary-btn,
+.do-action-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.do-primary-btn {
+    background: #174ea6;
+    color: white;
+    border: 1px solid #174ea6;
+}
+
+.do-primary-btn:hover {
+    background: #123d83;
+    color: white;
+}
+
+.do-secondary-btn {
+    background: white;
+    color: #344054;
+    border: 1px solid #d5dce5;
+}
+
+.do-secondary-btn:hover {
+    background: #f3f6fa;
+    color: #263445;
+}
+
+.do-filter-card,
+.do-table-card {
+    background: white;
+    border: 1px solid #e1e7ef;
+    border-radius: 11px;
+    box-shadow: 0 3px 12px rgba(20, 35, 55, .045);
+}
+
+.do-filter-card {
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.do-filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.do-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475467;
+}
+
+.do-field input,
+.do-field select {
+    width: 100%;
+    height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #d5dce5;
+    border-radius: 6px;
+    background: white;
+    color: #263445;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.do-filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.do-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 17px 19px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.do-table-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.do-count {
+    color: #667085;
+    font-size: 12px;
+}
+
+.do-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.do-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.do-table th {
+    padding: 13px 14px;
+    background: #f7f9fc;
+    border-bottom: 1px solid #e5eaf0;
+    color: #667085;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+
+.do-table td {
+    padding: 14px;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.do-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.do-number {
+    color: #174ea6;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.do-number:hover {
+    text-decoration: underline;
+}
+
+.do-customer {
+    font-weight: 650;
+    color: #263445;
+}
+
+.do-muted {
+    display: block;
+    margin-top: 4px;
+    color: #8490a1;
+    font-size: 11px;
+}
+
+.do-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eef2f7;
+    color: #475467;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.do-status-assigned {
+    background: #e8f1ff;
+    color: #1753a6;
+}
+
+.do-status-dispatched {
+    background: #e5f7ed;
+    color: #167342;
+}
+
+.do-status-cancelled {
+    background: #fdecec;
+    color: #b42318;
+}
+
+.do-status-draft {
+    background: #fff4df;
+    color: #975a00;
+}
+
+.do-billing {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.do-billing-bill {
+    background: #e7f6ed;
+    color: #167342;
+}
+
+.do-billing-unbilled {
+    background: #fff3df;
+    color: #975a00;
+}
+
+.do-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.do-action-btn {
+    padding: 7px 10px;
+    border: 1px solid #d9e0e8;
+    background: white;
+    color: #344054;
+    font-size: 11px;
+}
+
+.do-action-btn:hover {
+    background: #f0f5fc;
+    color: #174ea6;
+}
+
+.do-empty {
+    padding: 55px 20px !important;
+    text-align: center;
+    color: #8490a1;
+}
+
+.do-empty strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #344054;
+    font-size: 16px;
+}
+
+.do-empty a {
+    display: inline-block;
+    margin-top: 14px;
+}
+
+@media (max-width: 1000px) {
+    .do-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .do-filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .do-list-page {
+        padding: 0 10px 30px;
+    }
+
+    .do-list-header h1 {
+        font-size: 22px;
+    }
+
+    .do-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .do-filter-actions {
+        grid-column: auto;
+    }
+}
+</style>
+
+<div class="do-list-page">
+
+    <div class="do-list-header">
+        <div>
+            <h1>Delivery Orders</h1>
+            <div class="do-list-subtitle">
+                Manage delivery orders, warehouse assignments and dispatch.
+            </div>
+        </div>
+
+        {% if not is_warehouse_user %}
+            <a href="{% url 'sales_management:delivery_order_create' %}"
+               class="do-primary-btn">
+                + Create Delivery Order
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- FILTERS -->
+    <div class="do-filter-card">
+
+        <form method="get">
+            <div class="do-filter-grid">
+
+                <div class="do-field">
+                    <label for="do-search">Search</label>
+                    <input
+                        type="text"
+                        id="do-search"
+                        name="q"
+                        value="{{ search|default:'' }}"
+                        placeholder="DO number, customer, reference or invoice"
+                    >
+                </div>
+
+                <div class="do-field">
+                    <label for="do-status">Status</label>
+                    <select id="do-status" name="status">
+                        <option value="">All status</option>
+                        <option value="ASSIGNED"
+                            {% if selected_status == "ASSIGNED" %}selected{% endif %}>
+                            Assigned
+                        </option>
+                        <option value="DISPATCHED"
+                            {% if selected_status == "DISPATCHED" %}selected{% endif %}>
+                            Dispatched
+                        </option>
+                        <option value="CANCELLED"
+                            {% if selected_status == "CANCELLED" %}selected{% endif %}>
+                            Cancelled
+                        </option>
+                    </select>
+                </div>
+
+                <div class="do-field">
+                    <label for="do-warehouse">Warehouse</label>
+                    <input
+                        type="text"
+                        id="do-warehouse"
+                        name="warehouse"
+                        value="{{ selected_warehouse|default:'' }}"
+                        placeholder="Warehouse name"
+                    >
+                </div>
+
+                <div class="do-field">
+                    <label for="do-billing">Billing</label>
+                    <select id="do-billing" name="billing">
+                        <option value="">All billing</option>
+                        <option value="BILL"
+                            {% if selected_billing == "BILL" %}selected{% endif %}>
+                            Bill
+                        </option>
+                        <option value="UNBILLED"
+                            {% if selected_billing == "UNBILLED" %}selected{% endif %}>
+                            Unbilled
+                        </option>
+                    </select>
+                </div>
+
+                <div class="do-filter-actions">
+                    <button type="submit" class="do-primary-btn">
+                        Search
+                    </button>
+
+                    <a href="{% url 'sales_management:delivery_order_list' %}"
+                       class="do-secondary-btn">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <!-- DELIVERY ORDER TABLE -->
+    <div class="do-table-card">
+
+        <div class="do-table-heading">
+            <h2>Delivery Order Register</h2>
+
+            <span class="do-count">
+                {{ orders|length }} record{{ orders|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="do-table-wrapper">
+
+            <table class="do-table">
+
+                <thead>
+                    <tr>
+                        <th>DO Number</th>
+                        <th>DO Date</th>
+                        <th>Customer</th>
+                        <th>Customer Reference</th>
+                        <th>Warehouse</th>
+                        <th>Status</th>
+                        <th>Billing</th>
+                        <th>Invoice Number</th>
+                        <th>Items</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+                        <td>
+                            <a class="do-number"
+                               href="{% url 'sales_management:delivery_order_detail' order.pk %}">
+                                {{ order.do_number|default:"DO" }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {{ order.do_date|date:"d-m-Y"|default:"-" }}
+                        </td>
+
+                        <td>
+                            <span class="do-customer">
+                                {{ order.customer.company_name|default:order.customer }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ order.customer_reference|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ order.warehouse|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% with status_value=order.status|default:"" %}
+                                <span class="do-status
+                                    {% if status_value == 'ASSIGNED' %}do-status-assigned
+                                    {% elif status_value == 'DISPATCHED' %}do-status-dispatched
+                                    {% elif status_value == 'CANCELLED' %}do-status-cancelled
+                                    {% elif status_value == 'DRAFT' %}do-status-draft
+                                    {% endif %}">
+                                    {{ order.get_status_display|default:order.status|default:"-" }}
+                                </span>
+                            {% endwith %}
+                        </td>
+
+                        <td>
+                            {% if order.billing_option == "BILL" %}
+                                <span class="do-billing do-billing-bill">
+                                    BILL
+                                </span>
+                            {% elif order.billing_option == "UNBILLED" %}
+                                <span class="do-billing do-billing-unbilled">
+                                    UNBILLED
+                                </span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ order.billing_invoice_number|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ order.items.count }}
+                        </td>
+
+                        <td>
+                            <div class="do-actions">
+
+                                <a class="do-action-btn"
+                                   href="{% url 'sales_management:delivery_order_detail' order.pk %}">
+                                    View
+                                </a>
+
+                                <!-- ✅ NEW PRINT BUTTON -->
+                                <a class="do-action-btn"
+                                   href="{% url 'sales_management:do_print' order.pk %}" 
+                                   target="_blank"
+                                   style="color: #174ea6; border-color: #bfdbfe; background: #eff6ff;">
+                                    Print
+                                </a>
+
+                                {% if order.status == "ASSIGNED" %}
+                                    <a class="do-action-btn"
+                                       href="{% url 'sales_management:delivery_order_dispatch' order.pk %}">
+                                        Dispatch
+                                    </a>
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="10" class="do-empty">
+                            <strong>No Delivery Orders Found</strong>
+
+                            {% if is_warehouse_user %}
+                                There are no Delivery Orders assigned to your warehouse.
+                            {% else %}
+                                There are no delivery orders matching your search.
+                            {% endif %}
+
+                            {% if not is_warehouse_user %}
+                                <br>
+                                <a href="{% url 'sales_management:delivery_order_create' %}"
+                                   class="do-primary-btn">
+                                    + Create First Delivery Order
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

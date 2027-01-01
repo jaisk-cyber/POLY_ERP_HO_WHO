@@ -1,0 +1,794 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}Sales Order Details | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.so-detail {
+    max-width: 1450px;
+    margin: 25px auto;
+    padding: 0 20px 40px;
+    color: #263449;
+}
+
+.so-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.so-title {
+    font-size: 25px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.so-muted {
+    color: #7b8798;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.so-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.so-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid #dce3ec;
+    border-radius: 7px;
+    background: white;
+    color: #344258;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.so-btn-primary {
+    color: white;
+    background: #1754a5;
+    border-color: #1754a5;
+}
+
+.so-card {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+    margin-bottom: 19px;
+    overflow: hidden;
+}
+
+.so-card-header {
+    padding: 17px 20px;
+    background: #fafbfd;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.so-card-header h3 {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.so-card-body {
+    padding: 21px;
+}
+
+.so-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    background: #edf2f7;
+    color: #475569;
+}
+
+.so-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 19px;
+}
+
+.so-stat {
+    border: 1px solid #e8edf3;
+    border-radius: 9px;
+    padding: 17px;
+    background: white;
+}
+
+.so-stat-label {
+    color: #8290a3;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.so-stat-value {
+    font-size: 21px;
+    font-weight: 750;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.so-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.so-info-label {
+    color: #8290a3;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.so-info-value {
+    font-size: 13px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.so-table-wrap {
+    overflow-x: auto;
+}
+
+.so-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.so-table th {
+    background: #f5f7fa;
+    padding: 12px;
+    color: #68768b;
+    font-size: 11px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.so-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 12px;
+}
+
+.so-table tfoot td {
+    font-weight: 750;
+    background: #fafbfd;
+}
+
+.so-total {
+    max-width: 410px;
+    margin-left: auto;
+    margin-top: 20px;
+}
+
+.so-total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+.so-grand-total {
+    font-size: 19px;
+    font-weight: 800;
+    color: #174ea6;
+}
+
+.so-alert {
+    padding: 13px 16px;
+    background: #eff6ff;
+    border: 1px solid #d5e5fa;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.so-empty {
+    text-align: center;
+    padding: 30px;
+    color: #8792a3;
+    font-size: 13px;
+}
+
+.so-link {
+    color: #1754a5;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.so-link:hover {
+    text-decoration: underline;
+}
+
+.so-notes {
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 900px) {
+    .so-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .so-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .so-detail {
+        padding: 0 10px 25px;
+    }
+
+    .so-stats,
+    .so-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-actions,
+    .so-actions .so-btn {
+        width: 100%;
+    }
+
+    .so-title {
+        font-size: 21px;
+    }
+
+    .so-card-body {
+        padding: 14px;
+    }
+}
+
+@media print {
+    .no-print,
+    nav,
+    header,
+    footer {
+        display: none !important;
+    }
+
+    .so-detail {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .so-card {
+        break-inside: avoid;
+    }
+
+    body {
+        background: white !important;
+    }
+}
+</style>
+
+<div class="so-detail">
+
+    <!-- HEADER -->
+
+    <div class="so-header">
+
+        <div>
+            <h1 class="so-title">Sales Order Details</h1>
+
+            <div class="so-muted">
+                Order:
+                <strong>{{ order.order_number|default:order }}</strong>
+            </div>
+        </div>
+
+        <div class="so-actions no-print">
+
+            <a href="{% url 'sales_management:sales_order_list' %}"
+               class="so-btn">
+                ← Back
+            </a>
+
+            {% if order.status == "DRAFT" %}
+                <a href="{% url 'sales_management:sales_order_edit' order.pk %}"
+                   class="so-btn so-btn-primary">
+                    Edit Order
+                </a>
+            {% endif %}
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="so-btn">
+                Print
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- MESSAGES -->
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="so-alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ORDER SUMMARY -->
+
+    <div class="so-stats">
+
+        <div class="so-stat">
+            <div class="so-stat-label">Order Number</div>
+            <div class="so-stat-value" style="font-size:17px;">
+                {{ order.order_number|default:order }}
+            </div>
+        </div>
+
+        <div class="so-stat">
+            <div class="so-stat-label">Order Status</div>
+            <div class="so-stat-value">
+                <span class="so-status">
+                    {{ order.get_status_display|default:order.status|default:"-" }}
+                </span>
+            </div>
+        </div>
+
+        <div class="so-stat">
+            <div class="so-stat-label">Order Date</div>
+            <div class="so-stat-value" style="font-size:17px;">
+                {{ order.order_date|date:"d M Y"|default:"-" }}
+            </div>
+        </div>
+
+        <div class="so-stat">
+            <div class="so-stat-label">Order Total</div>
+            <div class="so-stat-value">
+                ₹{{ summary.grand_total|floatformat:2 }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CUSTOMER DETAILS -->
+
+    <section class="so-card">
+
+        <div class="so-card-header">
+            <h3>01. Customer & Order Information</h3>
+        </div>
+
+        <div class="so-card-body">
+
+            <div class="so-grid">
+
+                <div>
+                    <div class="so-info-label">Customer</div>
+                    <div class="so-info-value">
+                        {{ order.customer.company_name|default:order.customer|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Customer Code</div>
+                    <div class="so-info-value">
+                        {{ order.customer.customer_code|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Contact Person</div>
+                    <div class="so-info-value">
+                        {{ order.customer.contact_person|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Mobile</div>
+                    <div class="so-info-value">
+                        {{ order.customer.mobile|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">GSTIN</div>
+                    <div class="so-info-value">
+                        {{ order.customer.gstin|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Warehouse</div>
+                    <div class="so-info-value">
+                        {{ order.warehouse|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Customer Reference</div>
+                    <div class="so-info-value">
+                        {{ order.customer_reference|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Expected Delivery</div>
+                    <div class="so-info-value">
+                        {{ order.expected_delivery_date|date:"d M Y"|default:"-" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="so-info-label">Created At</div>
+                    <div class="so-info-value">
+                        {{ order.created_at|date:"d M Y H:i"|default:"-" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ORDERED PRODUCTS -->
+
+    <section class="so-card">
+
+        <div class="so-card-header">
+            <h3>02. Ordered Products</h3>
+        </div>
+
+        <div class="so-card-body">
+
+            <div class="so-table-wrap">
+
+                <table class="so-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product Code</th>
+                            <th>Product Name</th>
+                            <th>Quantity</th>
+                            <th>UOM</th>
+                            <th>Rate</th>
+                            <th>Discount</th>
+                            <th>GST %</th>
+                            <th>Line Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+
+                            <tr>
+
+                                <td>{{ forloop.counter }}</td>
+
+                                <td>
+                                    {{ item.product.code|default:"-" }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ item.product.name|default:item.description|default:"-" }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ item.quantity|default:"0" }}
+                                </td>
+
+                                <td>
+                                    {{ item.uom|default:"-" }}
+                                </td>
+
+                                <td>
+                                    ₹{{ item.rate|default:"0"|floatformat:2 }}
+                                </td>
+
+                                <td>
+                                    {{ item.discount_percent|default:"0" }}%
+                                </td>
+
+                                <td>
+                                    {{ item.gst_percent|default:"0" }}%
+                                </td>
+
+                                <td>
+                                    ₹{{ item.line_total|default:"0"|floatformat:2 }}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="9" class="so-empty">
+                                    No products found for this Sales Order.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- TOTALS -->
+
+            <div class="so-total">
+
+                <div class="so-total-row">
+                    <span>Subtotal</span>
+                    <strong>
+                        ₹{{ summary.subtotal|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="so-total-row">
+                    <span>Tax Amount</span>
+                    <strong>
+                        ₹{{ summary.total_tax|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="so-total-row">
+                    <span>Total Quantity</span>
+                    <strong>
+                        {{ summary.total_quantity|default:"0" }}
+                    </strong>
+                </div>
+
+                <div class="so-total-row">
+                    <span>Delivered Quantity</span>
+                    <strong>
+                        {{ summary.delivered_quantity|default:"0" }}
+                    </strong>
+                </div>
+
+                <div class="so-total-row">
+                    <span>Pending Quantity</span>
+                    <strong>
+                        {{ summary.pending_quantity|default:"0" }}
+                    </strong>
+                </div>
+
+                <div class="so-total-row">
+                    <span>Grand Total</span>
+                    <strong class="so-grand-total">
+                        ₹{{ summary.grand_total|floatformat:2 }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- DELIVERY CHALLANS -->
+
+    <section class="so-card">
+
+        <div class="so-card-header">
+            <h3>03. Delivery Challans</h3>
+        </div>
+
+        <div class="so-card-body">
+
+            <div class="so-table-wrap">
+
+                <table class="so-table">
+
+                    <thead>
+                        <tr>
+                            <th>Challan Number</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for challan in delivery_challans %}
+
+                            <tr>
+
+                                <td>
+                                    {{ challan.challan_number|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ challan.challan_date|date:"d M Y"|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ challan.get_status_display|default:challan.status|default:"-" }}
+                                </td>
+
+                                <td>
+                                    <a class="so-link"
+                                       href="{% url 'sales_management:delivery_challan_detail' challan.pk %}">
+                                        View Challan
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="so-empty">
+                                    No Delivery Challans created.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- SALES INVOICES -->
+
+    <section class="so-card">
+
+        <div class="so-card-header">
+            <h3>04. Sales Invoices</h3>
+        </div>
+
+        <div class="so-card-body">
+
+            <div class="so-table-wrap">
+
+                <table class="so-table">
+
+                    <thead>
+                        <tr>
+                            <th>Invoice Number</th>
+                            <th>Invoice Date</th>
+                            <th>Invoice Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for invoice in invoices %}
+
+                            <tr>
+
+                                <td>
+                                    {{ invoice.invoice_number|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ invoice.invoice_date|date:"d M Y"|default:"-" }}
+                                </td>
+
+                                <td>
+                                    ₹{{ invoice.grand_total|default:"0"|floatformat:2 }}
+                                </td>
+
+                                <td>
+                                    {{ invoice.get_status_display|default:invoice.status|default:"-" }}
+                                </td>
+
+                                <td>
+                                    <a class="so-link"
+                                       href="{% url 'sales_management:sales_invoice_detail' invoice.pk %}">
+                                        View Invoice
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="5" class="so-empty">
+                                    No invoices created.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- NOTES -->
+
+    {% if order.remarks or order.internal_notes %}
+
+        <section class="so-card">
+
+            <div class="so-card-header">
+                <h3>05. Notes</h3>
+            </div>
+
+            <div class="so-card-body">
+
+                {% if order.remarks %}
+
+                    <div style="margin-bottom:15px;">
+
+                        <div class="so-info-label">
+                            Remarks
+                        </div>
+
+                        <div class="so-notes">
+                            {{ order.remarks|linebreaksbr }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                {% if order.internal_notes %}
+
+                    <div>
+
+                        <div class="so-info-label">
+                            Internal Notes
+                        </div>
+
+                        <div class="so-notes">
+                            {{ order.internal_notes|linebreaksbr }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+
+
+

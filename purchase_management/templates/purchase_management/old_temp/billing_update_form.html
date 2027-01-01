@@ -1,0 +1,58 @@
+{% extends "products/base.html" %}
+
+{% block title %}Update Billing | AVG Polymers{% endblock %}
+
+{% block content %}
+<style>
+.bu-wrap { max-width: 600px; margin: 40px auto; padding: 0 16px; }
+.bu-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+.bu-card h2 { margin-top: 0; margin-bottom: 10px; color: #172554; font-size: 22px; }
+.bu-meta { color: #64748b; font-size: 13px; margin-bottom: 25px; background: #f8fafc; padding: 15px; border-radius: 6px; line-height: 1.7; border: 1px solid #e2e8f0; }
+.bu-field { margin-bottom: 18px; }
+.bu-field label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+.bu-field input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+.bu-field input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.bu-errors { color: #b91c1c; font-size: 12px; margin-top: 4px; }
+.bu-actions { display: flex; gap: 12px; margin-top: 25px; }
+.bu-btn { padding: 11px 18px; border: 0; border-radius: 7px; background: #1d4ed8; color: white; text-decoration: none; cursor: pointer; font-weight: 700; font-size: 14px; flex: 1; text-align: center; transition: 0.15s; }
+.bu-btn:hover { background: #1e40af; color: white; }
+.bu-btn-secondary { background: #e2e8f0; color: #334155; }
+.bu-btn-secondary:hover { background: #cbd5e1; }
+</style>
+
+<div class="bu-wrap">
+    <div class="bu-card">
+        <h2>Update Billing Data</h2>
+
+        <div class="bu-meta">
+            <strong>GRN:</strong> {{ item.receipt.grn_number }}<br>
+            <strong>Material:</strong> {{ item.product.code }} — {{ item.product.name }}<br>
+            <strong>Received Qty:</strong> {{ item.received_quantity|floatformat:3 }} KG<br>
+            <strong>Currently Billed:</strong> {{ item.billed_quantity|floatformat:3 }} KG
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="bu-errors" style="margin-bottom:15px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="bu-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="bu-errors">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="bu-actions">
+                <button type="submit" class="bu-btn">Save Billing</button>
+                <a href="{% url 'purchase_management:material_billing' %}" class="bu-btn bu-btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

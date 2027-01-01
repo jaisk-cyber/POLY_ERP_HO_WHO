@@ -1,0 +1,388 @@
+{% extends "products/base.html" %}
+{% load static %}
+
+{% block title %}Dispatch — {{ delivery_order.do_number }} | AVG Polymers{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom Styling for Dispatch Page */
+    .dispatch-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .dispatch-header-card {
+        background: #f8f9fa;
+        border-left: 4px solid #0d6efd;
+    }
+    .product-dispatch-card {
+        border-left: 4px solid #198754;
+        transition: all 0.2s ease;
+    }
+    .product-dispatch-card:hover {
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    .batch-table th {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        background-color: #f8f9fa;
+    }
+    .batch-table td {
+        vertical-align: middle;
+    }
+    .form-control-sm, .form-select-sm {
+        border-radius: 0.25rem;
+    }
+    .total-badge {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        background: #e9ecef;
+        border-radius: 50rem;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .total-badge.bg-danger {
+        color: white !important;
+        background-color: #dc3545 !important;
+        animation: pulse-red 1s infinite;
+    }
+    @keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+    .remove-row-btn {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+    .remove-row-btn:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+
+<div class="container py-4 dispatch-container">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h3 class="mb-1 fw-bold text-dark">Warehouse Dispatch</h3>
+            <p class="text-muted mb-0 fs-5">
+                DO Number: <strong class="text-primary">{{ delivery_order.do_number }}</strong>
+            </p>
+        </div>
+        <a href="{% url 'sales_management:do_detail' delivery_order.pk %}" class="btn btn-outline-secondary">
+            &larr; Back to Details
+        </a>
+    </div>
+
+    <!-- SUMMARY CARD -->
+    <div class="card shadow-sm border-0 mb-4 dispatch-header-card">
+        <div class="card-body py-3">
+            <div class="row text-center text-md-start">
+                <div class="col-md-4 mb-2 mb-md-0">
+                    <span class="text-muted small text-uppercase fw-bold">Customer</span>
+                    <div class="fs-6 fw-semibold text-dark">{{ delivery_order.customer.company_name|default:delivery_order.customer }}</div>
+                </div>
+                <div class="col-md-4 mb-2 mb-md-0">
+                    <span class="text-muted small text-uppercase fw-bold">Warehouse</span>
+                    <div class="fs-6 fw-semibold text-dark">{{ delivery_order.warehouse }}</div>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted small text-uppercase fw-bold">DO Date</span>
+                    <div class="fs-6 fw-semibold text-dark">{{ delivery_order.do_date|date:"d-m-Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" novalidate id="dispatchMainForm">
+        {% csrf_token %}
+
+        {{ dispatch_form.non_field_errors }}
+
+        <!-- VEHICLE & TRANSPORT DETAILS -->
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-white border-bottom pt-3 pb-3">
+                <h5 class="fw-bold mb-0 text-dark">Transport & Dispatch Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for field in dispatch_form %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-muted small">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1 fw-bold">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTS & BATCHES -->
+        <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+            <h4 class="fw-bold mb-0 text-dark">Materials to Dispatch</h4>
+            <span class="text-muted small">Add multiple batches if a product is split across different lots.</span>
+        </div>
+        
+        {% for item, fs in batch_formsets %}
+        <div class="card shadow-sm border-0 mb-4 product-dispatch-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 flex-wrap gap-2 border-bottom-0">
+                <div>
+                    <h5 class="mb-1 fw-bold text-success">{{ item.product.code }} — {{ item.product.name }}</h5>
+                    <div class="text-muted small">
+                        Required Dispatch Qty: <strong class="text-dark fs-6">{{ item.quantity }} {{ item.uom }}</strong>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-success add-batch-btn fw-bold px-3" data-prefix="{{ fs.prefix }}">
+                    + Add Batch / Lot
+                </button>
+            </div>
+            
+            <div class="card-body p-0">
+                {{ fs.management_form }}
+                
+                {% if fs.non_form_errors %}
+                    <div class="alert alert-danger m-3">{{ fs.non_form_errors }}</div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 batch-table" id="table_{{ fs.prefix }}">
+                        <thead>
+                            <tr>
+                                <th class="ps-4" style="width: 30%;">Batch / Lot Number <span class="text-danger">*</span></th>
+                                <th style="width: 20%;">Quantity ({{ item.uom }}) <span class="text-danger">*</span></th>
+                                <th style="width: 35%;">Remarks</th>
+                                <th class="text-center" style="width: 15%;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for form in fs %}
+                                <tr class="batch-row">
+                                    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                                    <td class="ps-4">
+                                        {{ form.batch_lot_number }}
+                                        {% if form.batch_lot_number.errors %}
+                                            <div class="text-danger small mt-1 fw-bold">{{ form.batch_lot_number.errors }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ form.quantity }}
+                                        {% if form.quantity.errors %}
+                                            <div class="text-danger small mt-1 fw-bold">{{ form.quantity.errors }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ form.remarks }}
+                                        {% if form.remarks.errors %}
+                                            <div class="text-danger small mt-1 fw-bold">{{ form.remarks.errors }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if form.instance.pk %}
+                                            <div class="form-check d-inline-block">
+                                                {{ form.DELETE }}
+                                                <label class="form-check-label text-danger small fw-bold ms-1" for="{{ form.DELETE.id_for_label }}">Delete</label>
+                                            </div>
+                                        {% else %}
+                                            <button type="button" class="btn btn-sm remove-row-btn remove-new-row-btn fw-bold">Remove</button>
+                                            <span class="d-none">{{ form.DELETE }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- HIDDEN TEMPLATE FOR NEW ROWS -->
+                <template id="empty_row_{{ fs.prefix }}">
+                    <tr class="batch-row">
+                        {% for hidden in fs.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <td class="ps-4">{{ fs.empty_form.batch_lot_number }}</td>
+                        <td>{{ fs.empty_form.quantity }}</td>
+                        <td>{{ fs.empty_form.remarks }}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm remove-row-btn remove-new-row-btn fw-bold">Remove</button>
+                            <span class="d-none">{{ fs.empty_form.DELETE }}</span>
+                        </td>
+                    </tr>
+                </template>
+
+                <div class="bg-light p-3 d-flex justify-content-between align-items-center border-top rounded-bottom flex-wrap gap-2">
+                    <span class="text-muted small">
+                        Total entered must not exceed <strong>{{ item.quantity }} {{ item.uom }}</strong>.
+                    </span>
+                    <div class="d-flex align-items-center">
+                        <span class="text-dark fw-bold me-2">Total Entered:</span>
+                        <span class="total-badge fw-bold text-primary total-entered-display" 
+                              data-prefix="{{ fs.prefix }}" 
+                              data-max="{{ item.quantity }}" 
+                              data-uom="{{ item.uom }}">
+                            0.000 {{ item.uom }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- SUBMIT ACTIONS -->
+        <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top">
+            <a href="{% url 'sales_management:do_detail' delivery_order.pk %}" class="btn btn-light border px-4 fw-bold">
+                Cancel
+            </a>
+            <button type="submit" class="btn btn-success px-5 fw-bold shadow-sm" id="submitBtn">
+                Confirm Dispatch
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    
+    // 1. Function to calculate the total entered for a specific product table
+    function updateTotal(prefix) {
+        const table = document.getElementById(`table_${prefix}`);
+        const display = document.querySelector(`.total-entered-display[data-prefix="${prefix}"]`);
+        
+        if (!table || !display) return;
+
+        let total = 0;
+        // Only count rows that are not marked for deletion
+        table.querySelectorAll(`tbody tr.batch-row`).forEach(row => {
+            const deleteCheckbox = row.querySelector(`input[name$="-DELETE"]`);
+            // Skip if the row is marked for deletion
+            if (deleteCheckbox && deleteCheckbox.checked) return;
+            
+            const qtyInput = row.querySelector(`input[name$="-quantity"]`);
+            if (qtyInput) {
+                const val = parseFloat(qtyInput.value);
+                if (!isNaN(val)) total += val;
+            }
+        });
+
+        const max = parseFloat(display.getAttribute("data-max")) || 0;
+        const uom = display.getAttribute("data-uom") || "";
+
+        // Update display text
+        display.textContent = `${total.toFixed(3)} ${uom}`;
+
+        // Real-time validation styling
+        if (total > max) {
+            display.classList.remove("text-primary");
+            display.classList.add("bg-danger", "text-white");
+        } else {
+            display.classList.remove("bg-danger", "text-white");
+            display.classList.add("text-primary");
+        }
+    }
+
+    // 2. Handle Add Batch button
+    document.querySelectorAll(".add-batch-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            const prefix = this.getAttribute("data-prefix");
+            const tableBody = document.querySelector(`#table_${prefix} tbody`);
+            const template = document.getElementById(`empty_row_${prefix}`);
+            
+            const totalFormsInput = document.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);
+            if (!totalFormsInput) return;
+
+            const currentFormCount = parseInt(totalFormsInput.value, 10);
+            const newRowHtml = template.innerHTML.replace(/__prefix__/g, currentFormCount);
+            
+            const tempDiv = document.createElement("tbody");
+            tempDiv.innerHTML = newRowHtml.trim();
+            
+            const newRow = tempDiv.querySelector("tr");
+            tableBody.appendChild(newRow);
+            
+            totalFormsInput.value = currentFormCount + 1;
+            updateTotal(prefix);
+        });
+    });
+
+    // 3. Handle Remove button for unsaved rows
+    document.addEventListener("click", function(e) {
+        if (e.target && e.target.classList.contains("remove-new-row-btn")) {
+            const row = e.target.closest("tr");
+            const table = row.closest("table");
+            if (row) {
+                row.remove();
+                if (table && table.id) {
+                    const prefix = table.id.replace("table_", "");
+                    updateTotal(prefix);
+                }
+            }
+        }
+    });
+
+    // 4. Listen for typing in quantity fields or checking delete boxes to auto-calculate
+    document.addEventListener("input", function(e) {
+        if (e.target && e.target.name && e.target.name.endsWith("-quantity")) {
+            const prefixMatch = e.target.name.match(/^([a-zA-Z0-9_]+)-/);
+            if (prefixMatch && prefixMatch[1]) {
+                updateTotal(prefixMatch[1]);
+            }
+        }
+    });
+
+    document.addEventListener("change", function(e) {
+        if (e.target && e.target.name && e.target.name.endsWith("-DELETE")) {
+            const prefixMatch = e.target.name.match(/^([a-zA-Z0-9_]+)-/);
+            if (prefixMatch && prefixMatch[1]) {
+                updateTotal(prefixMatch[1]);
+            }
+        }
+    });
+
+    // Initialize totals on page load
+    document.querySelectorAll(".total-entered-display").forEach(display => {
+        updateTotal(display.getAttribute("data-prefix"));
+    });
+
+    // 5. Prevent submission if totals exceed limits
+    document.getElementById("dispatchMainForm").addEventListener("submit", function(e) {
+        let hasError = false;
+        
+        document.querySelectorAll(".total-entered-display").forEach(display => {
+            const prefix = display.getAttribute("data-prefix");
+            const table = document.getElementById(`table_${prefix}`);
+            let total = 0;
+            let max = parseFloat(display.getAttribute("data-max")) || 0;
+            
+            table.querySelectorAll(`tbody tr.batch-row`).forEach(row => {
+                const deleteCheckbox = row.querySelector(`input[name$="-DELETE"]`);
+                if (deleteCheckbox && deleteCheckbox.checked) return;
+                const qtyInput = row.querySelector(`input[name$="-quantity"]`);
+                if (qtyInput) {
+                    const val = parseFloat(qtyInput.value);
+                    if (!isNaN(val)) total += val;
+                }
+            });
+
+            if (total > max) {
+                hasError = true;
+            }
+        });
+
+        if (hasError) {
+            e.preventDefault();
+            alert("Error: You have entered a total quantity that exceeds the required dispatch quantity for one or more products. Please correct the highlighted values before dispatching.");
+            return false;
+        }
+
+        // If no error, disable the button to prevent double submission
+        const btn = document.getElementById("submitBtn");
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+        }
+    });
+});
+</script>
+{% endblock %}

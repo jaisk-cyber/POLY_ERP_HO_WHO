@@ -1,0 +1,731 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}Product Master{% endblock %}
+
+{% block content %}
+
+<style>
+    .product-list-page {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 24px;
+        color: #334155;
+    }
+
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .list-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 750;
+        color: #0f172a;
+    }
+
+    .list-header p {
+        margin: 7px 0 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 16px;
+        border: 1px solid #dbe3ee;
+        border-radius: 9px;
+        background: #fff;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        box-sizing: border-box;
+    }
+
+    .btn-primary {
+        color: #fff;
+        background: #2563eb;
+        border-color: #2563eb;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+    }
+
+    .search-card,
+    .table-card {
+        margin-bottom: 22px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+    }
+
+    .search-card {
+        padding: 22px;
+    }
+
+    .search-label {
+        display: block;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .search-description {
+        margin: 0 0 14px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .search-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .search-input {
+        box-sizing: border-box;
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        padding: 12px 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: #3b82f6;
+        background: #fff;
+        box-shadow: 0 0 0 3px #dbeafe;
+    }
+
+    .search-button {
+        min-width: 110px;
+        min-height: 48px;
+    }
+
+    .filter-heading {
+        margin-top: 24px;
+        margin-bottom: 14px;
+        padding-top: 18px;
+        border-top: 1px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .product-filters {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .filter-item {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .filter-item label {
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .filter-item select {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 13px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    .filter-item select:focus {
+        border-color: #3b82f6;
+        background: #fff;
+        box-shadow: 0 0 0 3px #dbeafe;
+    }
+
+    .filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .search-help {
+        margin: 14px 0 0;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .active-filter-text {
+        margin-top: 12px;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .table-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 18px 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table-heading h2 {
+        margin: 0;
+        font-size: 17px;
+        color: #0f172a;
+    }
+
+    .result-count {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .product-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .product-table th {
+        padding: 13px 16px;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        font-weight: 750;
+    }
+
+    .product-table td {
+        padding: 15px 16px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 13px;
+        vertical-align: middle;
+        color: #334155;
+    }
+
+    .product-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .product-name {
+        display: block;
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .product-code {
+        display: block;
+        margin-top: 5px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .pill-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .pill-orange {
+        background: #ffedd5;
+        color: #9a3412;
+    }
+
+    .pill-gray {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+    .action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 31px;
+        padding: 5px 9px;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        color: #334155;
+        background: #fff;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .action-link:hover {
+        border-color: #93c5fd;
+        color: #1d4ed8;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        color: #0f172a;
+    }
+
+    .empty-state p {
+        margin: 0 0 20px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    @media (max-width: 1000px) {
+        .product-filters {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .product-list-page {
+            padding: 14px;
+        }
+
+        .list-header h1 {
+            font-size: 23px;
+        }
+
+        .search-card {
+            padding: 16px;
+        }
+
+        .search-row {
+            flex-direction: column;
+        }
+
+        .search-button,
+        .search-row .btn {
+            width: 100%;
+        }
+
+        .product-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+        }
+
+        .filter-actions .btn {
+            width: 100%;
+        }
+
+        .table-heading {
+            padding: 15px;
+        }
+    }
+</style>
+
+
+<div class="product-list-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="list-header">
+        <div>
+            <h1>Product Master</h1>
+            <p>Search, filter, manage and maintain your product records.</p>
+        </div>
+
+        <a href="{% url 'product_create' %}" class="btn btn-primary">
+            + Create Product
+        </a>
+    </div>
+
+
+    <!-- SEARCH AND FILTER SECTION -->
+
+    <div class="search-card">
+
+        <form method="get" action="{% url 'product_list' %}">
+
+            <!-- FILTER HEADING -->
+
+            <div class="filter-heading">
+                Product Selection Filters
+            </div>
+
+
+            <!-- FILTER DROPDOWNS -->
+
+            <div class="product-filters">
+
+                <!-- CORE GROUP -->
+
+                <div class="filter-item">
+                    <label for="filter-core-group">Core Group</label>
+
+                    <select name="core_group" id="filter-core-group">
+                        <option value="">All Core Groups</option>
+
+                        {% for item in core_groups %}
+                            <option value="{{ item }}" {% if selected_core_group == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- BRAND -->
+
+                <div class="filter-item">
+                    <label for="filter-brand">Brand</label>
+
+                    <select name="brand" id="filter-brand">
+                        <option value="">All Brands</option>
+
+                        {% for item in brands %}
+                            <option value="{{ item }}" {% if selected_brand == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- GRADE -->
+
+                <div class="filter-item">
+                    <label for="filter-grade">Grade</label>
+
+                    <select name="grade" id="filter-grade">
+                        <option value="">All Grades</option>
+
+                        {% for item in grades %}
+                            <option value="{{ item }}" {% if selected_grade == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- CONDITION -->
+
+                <div class="filter-item">
+                    <label for="filter-condition">Condition</label>
+
+                    <select name="condition" id="filter-condition">
+                        <option value="">All Conditions</option>
+
+                        {% for value, label in condition_choices %}
+                            <option value="{{ value }}" {% if selected_condition == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- FORM -->
+
+                <div class="filter-item">
+                    <label for="filter-form">Form</label>
+
+                    <select name="form" id="filter-form">
+                        <option value="">All Forms</option>
+
+                        {% for value, label in form_choices %}
+                            <option value="{{ value }}" {% if selected_form == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- COLOUR -->
+
+                <div class="filter-item">
+                    <label for="filter-colour">Colour</label>
+
+                    <select name="colour" id="filter-colour">
+                        <option value="">All Colours</option>
+
+                        {% for item in colours %}
+                            <option value="{{ item }}" {% if selected_colour == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- WAREHOUSE -->
+
+                <div class="filter-item">
+                    <label for="filter-warehouse">Warehouse</label>
+
+                    <select name="warehouse" id="filter-warehouse">
+                        <option value="">All Warehouses</option>
+
+                        {% for value, label in warehouse_choices %}
+                            <option value="{{ value }}" {% if selected_warehouse == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+            <!-- FILTER BUTTONS -->
+
+            <div class="filter-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'product_list' %}" class="btn">
+                    Reset All
+                </a>
+
+            </div>
+
+            <p class="search-help">
+                <strong>Tip:</strong>
+                Combine multiple filters to find the exact product.
+            </p>
+
+            {% if query or selected_core_group or selected_brand or selected_grade or selected_condition or selected_form or selected_colour or selected_warehouse or selected_status %}
+                <div class="active-filter-text">
+                    Active search or filters applied.
+                </div>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+
+    <!-- PRODUCT TABLE -->
+
+    <div class="table-card">
+
+        <div class="table-heading">
+
+            <h2>Product Records</h2>
+
+            <span class="result-count">
+                {{ products|length }} products found
+
+                {% if query %}
+                    &middot; Search: "{{ query }}"
+                {% endif %}
+            </span>
+
+        </div>
+
+
+        {% if products %}
+
+            <div class="table-responsive">
+
+                <table class="product-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Core Group</th>
+                            <th>Brand</th>
+                            <th>Grade</th>
+                            <th>Condition</th>
+                            <th>Form</th>
+                            <th>Colour</th>
+                            <th>Warehouse</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for product in products %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="product-name">
+                                        {{ product.name|default:"Unnamed Product" }}
+                                    </span>
+
+                                    <span class="product-code">
+                                        Code: {{ product.code|default:"—" }}
+                                    </span>
+                                </td>
+
+                                <td>{{ product.core_group|default:"—" }}</td>
+
+                                <td>{{ product.brand|default:"—" }}</td>
+
+                                <td>{{ product.grade|default:"—" }}</td>
+
+
+                                <td>
+                                    {% if product.condition %}
+                                        <span class="pill {% if product.condition == 'Virgin' %}pill-green{% elif product.condition == 'Recycled' %}pill-orange{% else %}pill-gray{% endif %}">
+                                            {{ product.condition }}
+                                        </span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+
+                                <td>{{ product.form|default:"—" }}</td>
+
+                                <td>
+                                    {% if product.colour %}
+                                        <span class="pill pill-gray">
+                                            {{ product.colour }}
+                                        </span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+
+                                <td>
+                                    {{ product.get_warehouse_display|default:product.warehouse|default:"—" }}
+                                </td>
+
+
+                                <td>
+                                    {% if product.status == "Active" %}
+                                        <span class="pill pill-green">Active</span>
+                                    {% else %}
+                                        <span class="pill pill-gray">Inactive</span>
+                                    {% endif %}
+                                </td>
+
+
+                                <td>
+                                    <div class="actions">
+
+                                        <a
+                                            class="action-link"
+                                            href="{% url 'product_detail' product.pk %}"
+                                        >
+                                            View
+                                        </a>
+
+                                        <a
+                                            class="action-link"
+                                            href="{% url 'product_edit' product.pk %}"
+                                        >
+                                            Edit
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty-state">
+
+                <h3>No products found</h3>
+
+                {% if query or selected_core_group or selected_brand or selected_grade or selected_condition or selected_form or selected_colour or selected_warehouse or selected_status %}
+
+                    <p>
+                        No products matched your search or selected filters.
+                        Try changing the filters.
+                    </p>
+
+                    <a href="{% url 'product_list' %}" class="btn">
+                        Reset Search & Filters
+                    </a>
+
+                {% else %}
+
+                    <p>Create your first product to get started.</p>
+
+                    <a href="{% url 'product_create' %}" class="btn btn-primary">
+                        + Create Product
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

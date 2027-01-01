@@ -1,0 +1,122 @@
+{% extends "products/base.html" %}
+{% load static %}
+
+{% block title %}Dispatch — {{ delivery_order.do_number }} | AVG Polymers{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Dispatch — {{ delivery_order.do_number }}</h3>
+    <a href="{% url 'sales_management:do_detail' delivery_order.pk %}"
+       class="btn btn-outline-secondary">Back</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4"><strong>Customer:</strong> {{ delivery_order.customer }}</div>
+        <div class="col-md-4"><strong>Warehouse:</strong> {{ delivery_order.warehouse }}</div>
+        <div class="col-md-4"><strong>DO Date:</strong> {{ delivery_order.do_date }}</div>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {{ dispatch_form.non_field_errors }}
+
+    <div class="card mb-4">
+      <div class="card-header">Dispatch Details</div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for field in dispatch_form %}
+            <div class="col-md-4">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger small">{{ field.errors }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {% for item, fs in batch_formsets %}
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between">
+        <span>
+          <strong>{{ item.product.code }}</strong> — {{ item.product.name }}
+        </span>
+        <span class="text-muted">
+          Dispatch Qty: <strong>{{ item.quantity }} {{ item.uom }}</strong>
+        </span>
+      </div>
+      <div class="card-body">
+        {{ fs.management_form }}
+        {{ fs.non_form_errors }}
+
+        <table class="table table-sm table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 30%;">Batch / Lot Number</th>
+              <th style="width: 20%;">Quantity ({{ item.uom }})</th>
+              <th style="width: 35%;">Remarks</th>
+              <th style="width: 15%;">Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for form in fs %}
+              <tr>
+                {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                <td>
+                  {{ form.batch_lot_number }}
+                  {% if form.batch_lot_number.errors %}
+                    <div class="text-danger small">{{ form.batch_lot_number.errors }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ form.quantity }}
+                  {% if form.quantity.errors %}
+                    <div class="text-danger small">{{ form.quantity.errors }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ form.remarks }}
+                  {% if form.remarks.errors %}
+                    <div class="text-danger small">{{ form.remarks.errors }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if form.instance.pk %}
+                    {{ form.DELETE }}
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <p class="text-muted small mb-0">
+          Total across all rows must not exceed
+          <strong>{{ item.quantity }} {{ item.uom }}</strong>.
+        </p>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-success"
+              onclick="return confirm('Confirm dispatch? This will issue stock from the ledger.');">
+        Confirm Dispatch
+      </button>
+      <a href="{% url 'sales_management:do_detail' delivery_order.pk %}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

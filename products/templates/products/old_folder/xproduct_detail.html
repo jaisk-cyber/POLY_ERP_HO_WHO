@@ -1,0 +1,632 @@
+{% extends "products/base.html" %}
+
+{% block title %}
+    {{ product.name }} | Product Master
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.pm-detail {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.pm-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.pm-detail-header h1 {
+    margin: 0 0 7px;
+    font-size: 25px;
+}
+
+.pm-detail-header p {
+    color: #718096;
+    margin: 0;
+}
+
+.pm-detail-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pm-detail-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.pm-detail-card h2 {
+    font-size: 18px;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.pm-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.pm-detail-item {
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 13px;
+    min-width: 0;
+}
+
+.pm-detail-item small {
+    display: block;
+    color: #718096;
+    margin-bottom: 7px;
+    font-size: 12px;
+}
+
+.pm-detail-item strong {
+    display: block;
+    color: #26364a;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.pm-detail-full {
+    grid-column: 1 / -1;
+}
+
+.pm-detail-checks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pm-detail-check {
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.pm-yes {
+    color: #16834a;
+    font-weight: 700;
+}
+
+.pm-no {
+    color: #8994a3;
+    font-weight: 600;
+}
+
+.pm-detail-btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pm-edit-btn {
+    background: #1769aa;
+    color: white;
+}
+
+.pm-back-btn {
+    background: #e9eef4;
+    color: #26364a;
+}
+
+.pm-delete-btn {
+    background: #b83232;
+    color: white;
+}
+
+.pm-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #e5f5eb;
+    color: #19733d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pm-status-inactive {
+    background: #fbe9e9;
+    color: #a52b2b;
+}
+
+@media(max-width: 800px) {
+    .pm-detail-grid,
+    .pm-detail-checks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .pm-detail-grid,
+    .pm-detail-checks {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pm-detail-card {
+        padding: 15px;
+    }
+}
+
+</style>
+
+
+<div class="pm-detail">
+
+    <!-- HEADER -->
+
+    <div class="pm-detail-header">
+
+        <div>
+
+            <h1>{{ product.name }}</h1>
+
+            <p>
+                Product Code: <strong>{{ product.code }}</strong>
+                &nbsp; | &nbsp;
+
+                {% if product.status == "Active" %}
+                    <span class="pm-status">Active</span>
+                {% else %}
+                    <span class="pm-status pm-status-inactive">Inactive</span>
+                {% endif %}
+            </p>
+
+        </div>
+
+        <div class="pm-detail-actions">
+
+            <a href="{% url 'product_edit' product.pk %}"
+               class="pm-detail-btn pm-edit-btn">
+                Edit Product
+            </a>
+
+            <a href="{% url 'product_list' %}"
+               class="pm-detail-btn pm-back-btn">
+                Back to List
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- BASIC DETAILS -->
+    <!-- ================================= -->
+
+    <div class="pm-detail-card">
+
+        <h2>Basic Details</h2>
+
+        <div class="pm-detail-grid">
+
+            <div class="pm-detail-item">
+                <small>Product Code</small>
+                <strong>{{ product.code }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Product Name</small>
+                <strong>{{ product.name }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Material Type / Core Group</small>
+                <strong>{{ product.core_group|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Brand</small>
+                <strong>{{ product.brand|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Manufacturer</small>
+                <strong>{{ product.manufacturer|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Grade</small>
+                <strong>{{ product.grade|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Condition</small>
+                <strong>{{ product.condition }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Form</small>
+                <strong>{{ product.form }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Colour</small>
+                <strong>{{ product.colour|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item pm-detail-full">
+                <small>Description</small>
+                <strong>{{ product.desc|default:"—"|linebreaksbr }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- TECHNICAL DETAILS -->
+    <!-- ================================= -->
+
+    <div class="pm-detail-card">
+
+        <h2>Technical Specifications</h2>
+
+        <div class="pm-detail-grid">
+
+            <div class="pm-detail-item">
+                <small>MFI</small>
+                <strong>{{ product.mfi|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>MFI Condition</small>
+                <strong>{{ product.mfi_condition|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Density</small>
+                <strong>{{ product.density|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Impact Strength</small>
+                <strong>{{ product.impact_strength|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Tensile Strength</small>
+                <strong>{{ product.tensile_strength|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Flexural Modulus</small>
+                <strong>{{ product.flexural_modulus|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>HDT</small>
+                <strong>{{ product.hdt|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Flame Rating</small>
+                <strong>{{ product.flame_rating|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Filler Percentage</small>
+                <strong>
+                    {% if product.filler_percent != None %}
+                        {{ product.filler_percent }}%
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Moisture Percentage</small>
+                <strong>
+                    {% if product.moisture_percent != None %}
+                        {{ product.moisture_percent }}%
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item pm-detail-full">
+                <small>Technical Notes</small>
+                <strong>{{ product.technical_notes|default:"—"|linebreaksbr }}</strong>
+            </div>
+
+        </div>
+
+
+        <h3>Technical Verification</h3>
+
+        <div class="pm-detail-checks">
+
+            <div class="pm-detail-check">
+                {% if product.has_mfi %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                MFI
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_density %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                Density
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_impact %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                Impact Strength
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_tensile %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                Tensile Strength
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_flexural %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                Flexural Modulus
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_hdt %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                HDT
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_flame_rating %}
+                    <span class="pm-yes">✓ Checked</span>
+                {% else %}
+                    <span class="pm-no">— Not checked</span>
+                {% endif %}
+                Flame Rating
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- DOCUMENT DETAILS -->
+    <!-- ================================= -->
+
+    <div class="pm-detail-card">
+
+        <h2>Document Availability</h2>
+
+        <div class="pm-detail-checks">
+
+            <div class="pm-detail-check">
+                {% if product.has_tds %}
+                    <span class="pm-yes">✓ Available</span>
+                {% else %}
+                    <span class="pm-no">— Not Available</span>
+                {% endif %}
+                TDS
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_rohs %}
+                    <span class="pm-yes">✓ Available</span>
+                {% else %}
+                    <span class="pm-no">— Not Available</span>
+                {% endif %}
+                RoHS
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_ul %}
+                    <span class="pm-yes">✓ Available</span>
+                {% else %}
+                    <span class="pm-no">— Not Available</span>
+                {% endif %}
+                UL
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_reach %}
+                    <span class="pm-yes">✓ Available</span>
+                {% else %}
+                    <span class="pm-no">— Not Available</span>
+                {% endif %}
+                REACH
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_nfs %}
+                    <span class="pm-yes">✓ Available</span>
+                {% else %}
+                    <span class="pm-no">— Not Available</span>
+                {% endif %}
+                NFS
+            </div>
+
+            <div class="pm-detail-check">
+                {% if product.has_other_docs %}
+                    <span class="pm-yes">✓ Available</span>
+                {% else %}
+                    <span class="pm-no">— Not Available</span>
+                {% endif %}
+                Other Documents
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- STOCK DETAILS -->
+    <!-- ================================= -->
+
+    <div class="pm-detail-card">
+
+        <h2>Stock Details</h2>
+
+        <div class="pm-detail-grid">
+
+            <div class="pm-detail-item">
+                <small>Base Unit of Measurement</small>
+                <strong>{{ product.base_uom }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Warehouse</small>
+                <strong>{{ product.warehouse }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Opening Stock</small>
+                <strong>
+                    {{ product.opening_stock|floatformat:3 }}
+                    {{ product.base_uom }}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Available to Sell</small>
+                <strong>
+                    {{ product.available_to_sell|floatformat:3 }}
+                    {{ product.base_uom }}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Minimum Stock</small>
+                <strong>
+                    {% if product.minimum_stock != None %}
+                        {{ product.minimum_stock|floatformat:3 }}
+                        {{ product.base_uom }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Reorder Quantity</small>
+                <strong>
+                    {% if product.reorder_quantity != None %}
+                        {{ product.reorder_quantity|floatformat:3 }}
+                        {{ product.base_uom }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Batch / Lot Number</small>
+                <strong>{{ product.batch_lot_number|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Batch Tracking</small>
+                <strong>{{ product.batch_tracking|yesno:"Yes,No" }}</strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>QC Required</small>
+                <strong>{{ product.qc_required|yesno:"Yes,No" }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- SYSTEM INFORMATION -->
+    <!-- ================================= -->
+
+    <div class="pm-detail-card">
+
+        <h2>System Information</h2>
+
+        <div class="pm-detail-grid">
+
+            <div class="pm-detail-item">
+                <small>Created At</small>
+                <strong>
+                    {{ product.created_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+            <div class="pm-detail-item">
+                <small>Last Updated</small>
+                <strong>
+                    {{ product.updated_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTIONS -->
+
+    <div class="pm-detail-actions" style="margin-bottom:30px;">
+
+        <a href="{% url 'product_edit' product.pk %}"
+           class="pm-detail-btn pm-edit-btn">
+            Edit Product
+        </a>
+
+        <a href="{% url 'product_delete' product.pk %}"
+           class="pm-detail-btn pm-delete-btn">
+            Delete Product
+        </a>
+
+        <a href="{% url 'product_list' %}"
+           class="pm-detail-btn pm-back-btn">
+            Back to Product List
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

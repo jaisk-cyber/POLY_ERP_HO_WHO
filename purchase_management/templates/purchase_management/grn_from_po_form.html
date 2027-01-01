@@ -1,0 +1,1037 @@
+{% extends "products/base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Receive GRN" }} | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   AVG POLYMERS — WAREHOUSE GRN RECEIVING
+   Responsive: desktop, laptop, tablet, mobile
+   Landscape-friendly wide layout
+========================================================= */
+
+.dispatch-wrap,
+.dispatch-wrap * {
+    box-sizing: border-box;
+}
+
+.dispatch-wrap {
+    width: 100%;
+    max-width: 1900px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(12px, 2vw, 28px);
+    padding-bottom: 110px;
+    color: #202833;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.dispatch-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.dispatch-title {
+    margin: 0;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 750;
+    line-height: 1.25;
+    color: #172536;
+}
+
+.dispatch-sub {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.dispatch-sub strong {
+    color: #172536;
+}
+
+.dispatch-header > a {
+    padding: 9px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    background: #fff;
+    border: 1px solid #d6dde6;
+    border-radius: 7px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.dispatch-header > a:hover {
+    background: #f1f5f9;
+    color: #172536;
+}
+
+/* =========================================================
+   SUMMARY STRIP
+========================================================= */
+
+.summary-strip {
+    width: 100%;
+    padding: 18px;
+    margin-bottom: 20px;
+    background: #f5f8fc;
+    border: 1px solid #e3eaf3;
+    border-left: 4px solid #1769aa;
+    border-radius: 10px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.summary-item {
+    min-width: 0;
+}
+
+.summary-item .lbl {
+    display: block;
+    margin-bottom: 5px;
+    color: #778397;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.summary-item .val {
+    display: block;
+    color: #172536;
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.panel {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e4e9ef;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(20, 40, 60, .035);
+}
+
+.panel-head {
+    padding: 15px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.panel-head h6 {
+    margin: 0;
+    color: #172536;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.panel-body {
+    padding: clamp(12px, 2vw, 22px);
+}
+
+/* =========================================================
+   FORM FIELDS
+========================================================= */
+
+.dispatch-wrap .form-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #475467;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dispatch-wrap .form-control,
+.dispatch-wrap .form-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: #263445;
+    background-color: #fff;
+    border: 1px solid #cfd7e2;
+    border-radius: 7px;
+    font-size: 13px;
+    box-shadow: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.dispatch-wrap textarea.form-control {
+    min-height: 76px;
+    resize: vertical;
+}
+
+.dispatch-wrap .form-control:focus,
+.dispatch-wrap .form-select:focus {
+    border-color: #2478bd;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(36, 120, 189, .12);
+}
+
+.dispatch-wrap .form-check-input {
+    width: 17px;
+    height: 17px;
+    margin-top: 0;
+}
+
+.dispatch-wrap .field-error {
+    margin-top: 5px;
+    color: #c62828;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.dispatch-wrap .invalid-feedback {
+    display: block;
+}
+
+/* =========================================================
+   TRANSPORT GRID — 4-column horizontal layout
+========================================================= */
+
+.transport-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.transport-field {
+    min-width: 0;
+}
+
+.transport-field-wide {
+    grid-column: span 4;
+}
+
+.transport-field .form-label {
+    margin-bottom: 5px;
+}
+
+.transport-checkbox-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.transport-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 11px;
+    border: 1px solid #cfd7e2;
+    border-radius: 7px;
+    background: #f8fafc;
+}
+
+.transport-check .form-check-input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+.transport-check .form-check-label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #263445;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   PRODUCT CARD
+========================================================= */
+
+.prod-card {
+    border-left: 4px solid #16845b;
+}
+
+.prod-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 18px;
+    background: #f8fbf9;
+    border-bottom: 1px solid #e6eee9;
+}
+
+.prod-name {
+    margin: 0;
+    color: #16734f;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.prod-meta {
+    margin: 6px 0 0;
+    color: #687587;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.prod-meta strong {
+    color: #253447;
+}
+
+.prod-meta .sep {
+    margin: 0 6px;
+    color: #aab3bf;
+}
+
+.add-batch-btn {
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 14px;
+    color: #16845b;
+    background: #fff;
+    border: 1px solid #9bd4b8;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.add-batch-btn:hover {
+    color: #fff;
+    background: #16845b;
+    border-color: #16845b;
+}
+
+/* =========================================================
+   BATCH TABLE
+========================================================= */
+
+.batch-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.batch-tbl {
+    width: 100%;
+    min-width: 1100px; /* wider to fit 6 columns + action */
+    margin: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.batch-tbl th {
+    padding: 12px;
+    color: #647184;
+    background: #f3f6f9;
+    border-bottom: 1px solid #e2e8ef;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .35px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.batch-tbl td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.batch-tbl tr:last-child td {
+    border-bottom: 0;
+}
+
+.batch-tbl tbody tr:hover {
+    background: #f8fcfa;
+}
+
+.batch-tbl td.center,
+.batch-tbl th.center {
+    text-align: center;
+}
+
+.batch-tbl td.num-input input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+}
+
+.batch-tbl input,
+.batch-tbl textarea,
+.batch-tbl select {
+    width: 100%;
+    min-width: 0;
+}
+
+.batch-tbl .form-control-sm {
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+}
+
+.btn-remove {
+    padding: 7px 11px;
+    color: #bd3030;
+    background: #fff;
+    border: 1px solid #e2aaaa;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.btn-remove:hover {
+    color: #fff;
+    background: #c93636;
+    border-color: #c93636;
+}
+
+/* =========================================================
+   TOTAL BAR
+========================================================= */
+
+.total-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 18px;
+    background: #f7f9fb;
+    border-top: 1px solid #e8edf2;
+    font-size: 12px;
+}
+
+.total-bar .text-muted {
+    color: #778397;
+}
+
+.total-bar .text-dark {
+    color: #172536;
+    font-weight: 750;
+}
+
+.total-badge {
+    display: inline-block;
+    padding: 7px 13px;
+    color: #155ca1;
+    background: #e8f2ff;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: background .2s, color .2s;
+}
+
+.total-badge.over {
+    color: #fff;
+    background: #c93636;
+    animation: pulseRed 1s infinite;
+}
+
+@keyframes pulseRed {
+    0%   { box-shadow: 0 0 0 0 rgba(201, 54, 54, .6); }
+    70%  { box-shadow: 0 0 0 10px rgba(201, 54, 54, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(201, 54, 54, 0); }
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-hint {
+    padding: 35px 15px;
+    color: #8792a2;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* =========================================================
+   ACTION BAR
+========================================================= */
+
+.action-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    width: 100%;
+    padding: 12px clamp(12px, 2vw, 28px);
+    background: rgba(255, 255, 255, .97);
+    border-top: 1px solid #e0e6ed;
+    box-shadow: 0 -4px 15px rgba(20, 40, 60, .07);
+    backdrop-filter: blur(6px);
+}
+
+.action-bar-inner {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    width: 100%;
+    max-width: 1900px;
+    margin: 0 auto;
+}
+
+.action-bar .btn {
+    min-height: 40px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.action-bar .btn-light {
+    color: #334155;
+    background: #fff;
+    border: 1px solid #d6dde6;
+}
+
+.action-bar .btn-light:hover {
+    background: #f1f5f9;
+    color: #172536;
+}
+
+.action-bar .btn-success {
+    color: #fff;
+    background: #16845b;
+    border: 1px solid #16845b;
+}
+
+.action-bar .btn-success:hover {
+    background: #136c49;
+    border-color: #136c49;
+}
+
+.action-bar .btn:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+/* =========================================================
+   RESPONSIVE MEDIA QUERIES
+========================================================= */
+
+@media (min-width: 1600px) {
+    .dispatch-wrap { max-width: 1900px; }
+    .summary-grid { gap: 28px; }
+    .transport-grid { gap: 24px; }
+    .panel-body { padding: 25px; }
+}
+
+@media (max-width: 1199px) {
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .transport-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .transport-field-wide { grid-column: span 3; }
+}
+
+@media (max-width: 991px) {
+    .dispatch-wrap { padding: 16px 14px 105px; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .transport-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .transport-field-wide { grid-column: span 3; }
+    .prod-head { align-items: flex-start; }
+}
+
+@media (max-width: 767px) {
+    .dispatch-wrap { padding: 12px 10px 125px; }
+    .dispatch-header { align-items: flex-start; }
+    .dispatch-title { font-size: 21px; }
+    .summary-strip { padding: 13px; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+    .summary-item .val { font-size: 12px; white-space: normal; }
+    .transport-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+    .transport-field-wide { grid-column: span 2; }
+    .panel { border-radius: 8px; }
+    .panel-body { padding: 12px; }
+    .prod-head { padding: 13px; }
+    .prod-head .add-batch-btn { width: 100%; }
+    .batch-table-wrap { overflow-x: auto; }
+    .batch-tbl { min-width: 1100px; }
+    .total-bar { padding: 12px; }
+    .action-bar { padding: 9px 10px; }
+    .action-bar-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .action-bar .btn { width: 100%; padding: 9px 6px; font-size: 11px; }
+    .action-bar .btn-success { grid-column: 1 / -1; }
+}
+
+@media (max-width: 380px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .transport-grid { grid-template-columns: 1fr; }
+    .transport-field-wide { grid-column: span 1; }
+    .dispatch-title { font-size: 19px; }
+    .prod-name { font-size: 13px; }
+    .action-bar-inner { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-height: 600px) and (min-width: 768px) {
+    .action-bar { padding-top: 7px; padding-bottom: 7px; }
+    .action-bar .btn { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+@media print {
+    .action-bar, .add-batch-btn, .btn-remove, .dispatch-header > a { display: none !important; }
+    .dispatch-wrap { max-width: 100%; padding: 0; }
+    .panel { break-inside: avoid; box-shadow: none; }
+    .batch-table-wrap { overflow: visible; }
+    .batch-tbl { min-width: 100%; }
+}
+</style>
+
+
+<div class="dispatch-wrap">
+
+    <!-- HEADER -->
+    <div class="dispatch-header">
+        <div>
+            <h1 class="dispatch-title">Warehouse Receiving</h1>
+            <p class="dispatch-sub">
+                GRN No: <strong class="text-primary">{{ grn.grn_number }}</strong>
+                <span class="mx-2 text-muted">|</span>
+                PO No: <strong>{{ po.po_number }}</strong>
+            </p>
+        </div>
+        <a href="{% url 'purchase_management:dashboard' %}">
+            &larr; Back
+        </a>
+    </div>
+
+    <!-- DJANGO MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% else %}success{% endif %} py-2 mb-3">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- SUMMARY -->
+    <div class="summary-strip">
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="lbl">Supplier</span>
+                <span class="val">{{ grn.supplier.name }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="lbl">Warehouse</span>
+                <span class="val">{{ grn.get_warehouse_display }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="lbl">PO Date</span>
+                <span class="val">{{ po.po_date|date:"d-m-Y" }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="lbl">Expected Delivery</span>
+                <span class="val">{{ po.expected_delivery_date|date:"d-m-Y"|default:"—" }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN FORM -->
+    <form method="post" id="receiveForm" novalidate>
+        {% csrf_token %}
+
+        <!-- TRANSPORT DETAILS -->
+        <div class="panel">
+            <div class="panel-head">
+                <h6>Transport &amp; Receiving Details</h6>
+            </div>
+            <div class="panel-body">
+                {% if transport_form.non_field_errors %}
+                    <div class="alert alert-danger py-2">
+                        {{ transport_form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="transport-grid">
+                    {% for field in transport_form %}
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="transport-field transport-checkbox-field">
+                                <div class="transport-check">
+                                    {{ field }}
+                                    <label class="form-check-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                </div>
+                                {% if field.errors %}
+                                    <div class="field-error">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="transport-field {% if field.name == 'remarks' %}transport-field-wide{% endif %}">
+                                <label class="form-label" for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <small class="text-muted d-block mt-1">{{ field.help_text }}</small>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="field-error">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- MATERIALS -->
+        <h2 class="fw-bold fs-6 text-dark mt-4 mb-3">
+            Materials to Receive
+        </h2>
+
+        {% for poi, fs in batch_formsets %}
+            <div class="panel prod-card"
+                 data-prefix="{{ fs.prefix }}"
+                 data-max="{{ poi.pending_quantity }}">
+
+                <!-- PRODUCT HEADER -->
+                <div class="prod-head">
+                    <div>
+                        <p class="prod-name">
+                            {{ poi.product.code }} — {{ poi.product.name }}
+                        </p>
+                        <p class="prod-meta">
+                            PO Qty: <strong>{{ poi.quantity|floatformat:3 }} {{ poi.uom }}</strong>
+                            <span class="sep">|</span>
+                            Pending: <strong>{{ poi.pending_quantity|floatformat:3 }} {{ poi.uom }}</strong>
+                            {% if poi.grade %}
+                                <span class="sep">|</span>
+                                Grade: <strong>{{ poi.grade }}</strong>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <button type="button"
+                            class="add-batch-btn"
+                            data-prefix="{{ fs.prefix }}">
+                        + Add Batch
+                    </button>
+                </div>
+
+                <!-- BATCH FORMSET -->
+                <div>
+                    {{ fs.management_form }}
+
+                    {% if fs.non_form_errors %}
+                        <div class="alert alert-danger m-3 p-2 small">
+                            {{ fs.non_form_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="batch-table-wrap">
+                        <table class="batch-tbl" id="table_{{ fs.prefix }}">
+                            <thead>
+                                <tr>
+                                    <th style="width:18%;">Batch / Lot No.</th>
+                                    <th style="width:12%;" class="center">Received</th>
+                                    <th style="width:12%;" class="center">Accepted</th>
+                                    <th style="width:12%;" class="center">Rejected</th>
+                                    <th style="width:12%;" class="center">Deviation</th>
+                                    <th style="width:22%;">Remarks</th>
+                                    <th style="width:12%;" class="center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for form in fs %}
+                                    <tr class="batch-row">
+                                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                                        <td data-label="Batch / Lot No.">
+                                            {{ form.batch_lot_number }}
+                                            {% if form.batch_lot_number.errors %}
+                                                <div class="field-error">{{ form.batch_lot_number.errors|striptags }}</div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td data-label="Received" class="num-input">
+                                            {{ form.received_quantity }}
+                                            {% if form.received_quantity.errors %}
+                                                <div class="field-error">{{ form.received_quantity.errors|striptags }}</div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td data-label="Accepted" class="num-input">
+                                            {{ form.accepted_quantity }}
+                                            {% if form.accepted_quantity.errors %}
+                                                <div class="field-error">{{ form.accepted_quantity.errors|striptags }}</div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td data-label="Rejected" class="num-input">
+                                            {{ form.rejected_quantity }}
+                                            {% if form.rejected_quantity.errors %}
+                                                <div class="field-error">{{ form.rejected_quantity.errors|striptags }}</div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td data-label="Deviation" class="num-input">
+                                            {{ form.deviation_quantity }}
+                                            {% if form.deviation_quantity.errors %}
+                                                <div class="field-error">{{ form.deviation_quantity.errors|striptags }}</div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td data-label="Remarks">
+                                            {{ form.remarks }}
+                                            {% if form.remarks.errors %}
+                                                <div class="field-error">{{ form.remarks.errors|striptags }}</div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="center">
+                                            {% if form.instance.pk %}
+                                                <div class="form-check d-inline-flex align-items-center">
+                                                    {{ form.DELETE }}
+                                                    <label class="form-check-label small fw-bold text-danger ms-2"
+                                                           for="{{ form.DELETE.id_for_label }}">
+                                                        Delete
+                                                    </label>
+                                                </div>
+                                            {% else %}
+                                                <button type="button"
+                                                        class="btn-remove remove-new-row-btn">
+                                                    Remove
+                                                </button>
+                                                <span class="d-none">{{ form.DELETE }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- EMPTY FORM TEMPLATE -->
+                    <template id="empty_row_{{ fs.prefix }}">
+                        <tr class="batch-row">
+                            {% for hidden in fs.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                            <td data-label="Batch / Lot No.">
+                                {{ fs.empty_form.batch_lot_number }}
+                            </td>
+
+                            <td data-label="Received" class="num-input">
+                                {{ fs.empty_form.received_quantity }}
+                            </td>
+
+                            <td data-label="Accepted" class="num-input">
+                                {{ fs.empty_form.accepted_quantity }}
+                            </td>
+
+                            <td data-label="Rejected" class="num-input">
+                                {{ fs.empty_form.rejected_quantity }}
+                            </td>
+
+                            <td data-label="Deviation" class="num-input">
+                                {{ fs.empty_form.deviation_quantity }}
+                            </td>
+
+                            <td data-label="Remarks">
+                                {{ fs.empty_form.remarks }}
+                            </td>
+
+                            <td class="center">
+                                <button type="button"
+                                        class="btn-remove remove-new-row-btn">
+                                    Remove
+                                </button>
+                                <span class="d-none">{{ fs.empty_form.DELETE }}</span>
+                            </td>
+                        </tr>
+                    </template>
+
+                    <!-- TOTAL -->
+                    <div class="total-bar">
+                        <span class="text-muted">
+                            Maximum allowed:
+                            <strong class="text-dark">
+                                {{ poi.pending_quantity|floatformat:3 }} {{ poi.uom }}
+                            </strong>
+                        </span>
+                        <span class="total-badge total-entered-display"
+                              data-prefix="{{ fs.prefix }}"
+                              data-max="{{ poi.pending_quantity }}"
+                              data-uom="{{ poi.uom }}">
+                            0.000 {{ poi.uom }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="panel">
+                <div class="empty-hint">No materials to receive.</div>
+            </div>
+        {% endfor %}
+    </form>
+</div>
+
+<!-- FIXED ACTION BAR -->
+<div class="action-bar">
+    <div class="action-bar-inner">
+        <a href="{% url 'purchase_management:dashboard' %}" class="btn btn-light">
+            Cancel
+        </a>
+        <button type="submit" form="receiveForm" name="action" value="save"
+                class="btn btn-light" id="saveDraftBtn">
+            Save Draft
+        </button>
+        <button type="submit" form="receiveForm" name="action" value="submit"
+                class="btn btn-success" id="submitBtn">
+            Submit Receiving
+        </button>
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const receiveForm = document.getElementById("receiveForm");
+    if (!receiveForm) return;
+
+    function getPrefixFromRow(row) {
+        const card = row ? row.closest(".prod-card") : null;
+        return card ? card.dataset.prefix : null;
+    }
+
+    function calculateTotal(prefix) {
+        const table = document.getElementById("table_" + prefix);
+        const display = document.querySelector('.total-entered-display[data-prefix="' + prefix + '"]');
+        if (!table || !display) return 0;
+
+        let total = 0;
+        table.querySelectorAll("tbody tr.batch-row").forEach(function (row) {
+            const deleteInput = row.querySelector('input[name$="-DELETE"]');
+            if (deleteInput && deleteInput.checked) return;
+
+            const quantityInput = row.querySelector('input[name$="-received_quantity"]');
+            if (!quantityInput) return;
+
+            const value = parseFloat(quantityInput.value);
+            if (Number.isFinite(value) && value > 0) total += value;
+        });
+
+        const maximum = parseFloat(display.dataset.max) || 0;
+        const uom = display.dataset.uom || "";
+
+        display.textContent = total.toFixed(3) + " " + uom;
+        display.classList.toggle("over", total > maximum + 0.000001);
+
+        return total;
+    }
+
+    document.querySelectorAll(".add-batch-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const prefix = this.dataset.prefix;
+            const table = document.getElementById("table_" + prefix);
+            const template = document.getElementById("empty_row_" + prefix);
+            const totalForms = document.querySelector('input[name="' + prefix + '-TOTAL_FORMS"]');
+            if (!table || !template || !totalForms) return;
+
+            const index = parseInt(totalForms.value, 10);
+            const html = template.innerHTML.replace(/__prefix__/g, index);
+            const temporary = document.createElement("tbody");
+            temporary.innerHTML = html.trim();
+            const newRow = temporary.querySelector("tr");
+            if (!newRow) return;
+
+            table.querySelector("tbody").appendChild(newRow);
+            totalForms.value = index + 1;
+            calculateTotal(prefix);
+        });
+    });
+
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-new-row-btn");
+        if (!button) return;
+
+        const row = button.closest("tr");
+        if (!row) return;
+
+        const prefix = getPrefixFromRow(row);
+        row.remove();
+        if (prefix) calculateTotal(prefix);
+    });
+
+    document.addEventListener("input", function (event) {
+        if (!event.target.name || !event.target.name.endsWith("-received_quantity")) return;
+        const row = event.target.closest("tr");
+        const prefix = getPrefixFromRow(row);
+        if (prefix) calculateTotal(prefix);
+    });
+
+    document.addEventListener("change", function (event) {
+        if (!event.target.name || !event.target.name.endsWith("-DELETE")) return;
+        const row = event.target.closest("tr");
+        const prefix = getPrefixFromRow(row);
+        if (prefix) calculateTotal(prefix);
+    });
+
+    document.querySelectorAll(".total-entered-display").forEach(function (display) {
+        calculateTotal(display.dataset.prefix);
+    });
+
+    receiveForm.addEventListener("submit", function (event) {
+        let hasError = false;
+        document.querySelectorAll(".total-entered-display").forEach(function (display) {
+            const prefix = display.dataset.prefix;
+            const total = calculateTotal(prefix);
+            const maximum = parseFloat(display.dataset.max) || 0;
+            if (total > maximum + 0.000001) hasError = true;
+        });
+
+        if (hasError) {
+            event.preventDefault();
+            alert("Received batch quantity cannot exceed the pending PO quantity. Please correct the quantities.");
+            return;
+        }
+
+        const submitter = event.submitter;
+        if (submitter && submitter.id === "submitBtn") {
+            submitter.disabled = true;
+            submitter.textContent = "Submitting...";
+        }
+    });
+});
+</script>
+
+{% endblock %}
+
+

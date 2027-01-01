@@ -1,0 +1,167 @@
+{% extends "products/base.html" %}
+{% block title %}PO {{ po.po_number }} | AVG Polymers{% endblock %}
+{% block content %}
+
+<style>
+.pd-wrap { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+.pd-title { font-weight:700; font-size:1.35rem; color:#1a1d21; margin:0; }
+.pd-sub { font-size:.82rem; color:#6c757d; margin:.15rem 0 0; }
+.pd-panel { background:#fff; border:1px solid #e9ecef; border-radius:.65rem; box-shadow:0 1px 3px rgba(0,0,0,.04); margin-bottom:1.25rem; overflow:hidden; }
+.pd-panel-head { padding:.85rem 1rem; border-bottom:1px solid #eef0f2; background:#fbfcfd; }
+.pd-panel-head h6 { margin:0; font-weight:700; font-size:.92rem; color:#1a1d21; }
+.pd-panel-body { padding:1rem; }
+.pd-grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1rem; }
+.pd-item .lbl { display:block; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#6c757d; margin-bottom:.15rem; }
+.pd-item .val { font-size:.95rem; font-weight:600; color:#1a1d21; }
+.pd-tbl { width:100%; border-collapse:collapse; font-size:.85rem; }
+.pd-tbl thead th { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:#6c757d; background:#f4f6f8; padding:.6rem .75rem; white-space:nowrap; border-bottom:2px solid #e4e7ea; text-align:left; }
+.pd-tbl tbody td { padding:.55rem .75rem; vertical-align:middle; border-bottom:1px solid #f1f3f4; }
+.pd-num { text-align:right !important; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pd-actions { display:flex; justify-content:flex-end; gap:.6rem; flex-wrap:wrap; }
+.pd-btn { display:inline-flex; align-items:center; justify-content:center; padding:.55rem 1.2rem; border:0; border-radius:.45rem; background:#1d4ed8; color:#fff; text-decoration:none; font-size:.85rem; font-weight:700; cursor:pointer; }
+.pd-btn:hover { background:#1e40af; color:#fff; }
+.pd-btn-light { background:#f8f9fa; color:#495057; border:1px solid #dee2e6; }
+.pd-btn-light:hover { background:#e9ecef; color:#212529; }
+.pd-btn-success { background:#15803d; }
+.pd-btn-success:hover { background:#166534; }
+
+/* Linked GRNs table */
+.pd-grn-status {
+    display:inline-block;
+    padding:4px 9px;
+    border-radius:16px;
+    font-size:.68rem;
+    font-weight:700;
+    white-space:nowrap;
+}
+.pd-grn-pending { background:#fef3c7; color:#92400e; }
+.pd-grn-receiving { background:#fef3c7; color:#92400e; }
+.pd-grn-completed { background:#dcfce7; color:#166534; }
+.pd-grn-cancelled { background:#fee2e2; color:#991b1b; }
+
+@media (max-width:768px) { .pd-grid { grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="pd-wrap">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="pd-title">Purchase Order {{ po.po_number }}</h1>
+            <p class="pd-sub">{{ po.supplier.name }} · {{ po.get_warehouse_display }}</p>
+        </div>
+        <a href="{% url 'purchase_management:po_list' %}" class="pd-btn pd-btn-light">&larr; Back</a>
+    </div>
+
+    <div class="pd-panel">
+        <div class="pd-panel-head"><h6>PO Details</h6></div>
+        <div class="pd-panel-body">
+            <div class="pd-grid">
+                <div class="pd-item"><span class="lbl">PO Date</span><span class="val">{{ po.po_date|date:"d-m-Y" }}</span></div>
+                <div class="pd-item"><span class="lbl">Expected</span><span class="val">{{ po.expected_delivery_date|date:"d-m-Y"|default:"—" }}</span></div>
+                <div class="pd-item"><span class="lbl">Status</span><span class="val">{{ po.get_status_display }}</span></div>
+                <div class="pd-item"><span class="lbl">Total Amount</span><span class="val">{{ po.total_amount|floatformat:2 }}</span></div>
+                <div class="pd-item"><span class="lbl">Total Qty</span><span class="val">{{ po.total_quantity|floatformat:3 }}</span></div>
+                <div class="pd-item"><span class="lbl">Received</span><span class="val">{{ po.total_received_quantity|floatformat:3 }}</span></div>
+                <div class="pd-item"><span class="lbl">Pending</span><span class="val">{{ po.total_pending_quantity|floatformat:3 }}</span></div>
+                <div class="pd-item"><span class="lbl">Created By</span><span class="val">{{ po.created_by.get_full_name|default:po.created_by|default:"—" }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd-panel">
+        <div class="pd-panel-head"><h6>Materials</h6></div>
+        <div class="table-responsive">
+            <table class="pd-tbl">
+                <thead>
+                    <tr>
+                        <th>Product</th><th>Grade</th>
+                        <th class="pd-num">Qty</th><th class="pd-num">Received</th>
+                        <th class="pd-num">Pending</th><th class="pd-num">Price</th>
+                        <th class="pd-num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in po.items.all %}
+                    <tr>
+                        <td>{{ item.product.code }} — {{ item.product.name }}</td>
+                        <td>{{ item.grade|default:"—" }}</td>
+                        <td class="pd-num">{{ item.quantity|floatformat:3 }} {{ item.uom }}</td>
+                        <td class="pd-num">{{ item.received_quantity|floatformat:3 }}</td>
+                        <td class="pd-num">{{ item.pending_quantity|floatformat:3 }}</td>
+                        <td class="pd-num">{{ item.price|floatformat:2 }}</td>
+                        <td class="pd-num">{{ item.amount|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No items.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# ---------- LINKED GOODS RECEIPT NOTES ---------- #}
+    {% if po.goods_receipts.exists %}
+    <div class="pd-panel">
+        <div class="pd-panel-head"><h6>Linked Goods Receipt Notes</h6></div>
+        <div class="table-responsive">
+            <table class="pd-tbl">
+                <thead>
+                    <tr>
+                        <th>GRN Number</th>
+                        <th>GRN Date</th>
+                        <th>Warehouse</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grn in po.goods_receipts.all %}
+                    <tr>
+                        <td><strong>{{ grn.grn_number }}</strong></td>
+                        <td>{{ grn.grn_date|date:"d-m-Y" }}</td>
+                        <td>{{ grn.get_warehouse_display|default:grn.warehouse }}</td>
+                        <td>
+                            {% if grn.status == "COMPLETED" %}
+                                <span class="pd-grn-status pd-grn-completed">COMPLETED</span>
+                            {% elif grn.status == "CANCELLED" %}
+                                <span class="pd-grn-status pd-grn-cancelled">CANCELLED</span>
+                            {% elif grn.status == "RECEIVING" %}
+                                <span class="pd-grn-status pd-grn-receiving">RECEIVING</span>
+                            {% elif grn.status == "PENDING" %}
+                                <span class="pd-grn-status pd-grn-pending">PENDING</span>
+                            {% else %}
+                                <span class="pd-grn-status pd-grn-pending">
+                                    {{ grn.get_status_display|upper }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if grn.status == "COMPLETED" %}
+                                <a href="{% url 'purchase_management:grn_print' grn.pk %}"
+                                   target="_blank"
+                                   rel="noopener"
+                                   class="pd-btn pd-btn-light"
+                                   style="padding:.35rem .9rem;font-size:.78rem;">
+                                    Print GRN
+                                </a>
+                            {% else %}
+                                <span class="text-muted" style="font-size:.78rem;">
+                                    Awaiting warehouse
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="pd-actions">
+        <a href="{% url 'purchase_management:po_list' %}" class="pd-btn pd-btn-light">Back</a>
+        {% if po.status != "COMPLETED" and po.status != "CANCELLED" %}
+            <a href="{% url 'purchase_management:po_edit' po.pk %}" class="pd-btn">Edit PO</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

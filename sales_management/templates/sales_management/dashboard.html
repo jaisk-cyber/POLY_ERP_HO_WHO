@@ -1,0 +1,142 @@
+
+
+{% extends "products/base.html" %}
+
+{% block title %}Sales Dashboard | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.sd-page { max-width: 1550px; margin: 25px auto; padding: 0 20px 45px; color: #263445; }
+
+.sd-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 22px; }
+.sd-header h1 { margin: 0; font-size: 27px; font-weight: 750; }
+.sd-subtitle { margin-top: 6px; color: #718096; font-size: 13px; }
+
+.sd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.sd-card { background: #fff; border: 1px solid #e1e7ef; border-radius: 11px; padding: 18px 20px; box-shadow: 0 3px 12px rgba(20,35,55,.045); min-width: 0; }
+.sd-card-label { color: #667085; font-size: 11px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; }
+.sd-card-value { display: block; margin-top: 8px; font-size: 28px; font-weight: 800; color: #263445; }
+.sd-card-value.blue { color: #174ea6; }
+.sd-card-value.green { color: #167342; }
+.sd-card-value.amber { color: #975a00; }
+.sd-card-value.red { color: #b42318; }
+
+.sd-panel { background: #fff; border: 1px solid #e1e7ef; border-radius: 11px; overflow: hidden; margin-bottom: 22px; box-shadow: 0 3px 12px rgba(20,35,55,.045); }
+.sd-panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 17px 19px; border-bottom: 1px solid #e8edf3; }
+.sd-panel-head h2 { margin: 0; font-size: 16px; font-weight: 750; }
+.sd-panel-head a { color: #174ea6; font-size: 13px; font-weight: 650; text-decoration: none; }
+.sd-panel-head a:hover { text-decoration: underline; }
+
+.sd-table-wrap { width: 100%; overflow-x: auto; }
+.sd-table { width: 100%; min-width: 700px; border-collapse: collapse; }
+.sd-table th { padding: 13px 14px; background: #f7f9fc; border-bottom: 1px solid #e5eaf0; color: #667085; text-align: left; white-space: nowrap; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .35px; }
+.sd-table td { padding: 14px; border-bottom: 1px solid #edf0f4; vertical-align: middle; font-size: 13px; }
+.sd-table tbody tr:hover { background: #fafcff; }
+.sd-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sd-badge { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #eef2f7; color: #475467; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.sd-badge.green { background: #e5f7ed; color: #167342; }
+.sd-badge.amber { background: #fff4df; color: #975a00; }
+.sd-badge.red   { background: #fdecec; color: #b42318; }
+
+.sd-empty { padding: 40px 20px; text-align: center; color: #8490a1; font-size: 13px; }
+
+.sd-quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.sd-quick-link { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #fff; border: 1px solid #e1e7ef; border-radius: 10px; text-decoration: none; color: #263445; font-size: 13px; font-weight: 650; transition: .2s; }
+.sd-quick-link:hover { border-color: #bfdbfe; box-shadow: 0 3px 10px rgba(23,78,166,.12); color: #174ea6; }
+.sd-quick-link .icon { font-size: 20px; }
+
+@media (max-width: 1100px) {
+    .sd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .sd-page { padding: 0 10px 30px; }
+    .sd-header h1 { font-size: 22px; }
+    .sd-grid { grid-template-columns: 1fr; }
+    .sd-card-value { font-size: 24px; }
+}
+</style>
+
+<div class="sd-page">
+
+    <div class="sd-header">
+        <div>
+            <h1>Sales Dashboard</h1>
+            <div class="sd-subtitle">Overview of delivery orders.</div>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="sd-grid">
+        <div class="sd-card">
+            <div class="sd-card-label">Dispatched DOs</div>
+            <span class="sd-card-value green">{{ dispatched_dos|default:0 }}</span>
+        </div>
+        <div class="sd-card">
+            <div class="sd-card-label">Total DOs</div>
+            <span class="sd-card-value blue">{{ total_dos|default:0 }}</span>
+        </div>
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="sd-quick-links">
+        <a href="{% url 'sales_management:delivery_order_list' %}" class="sd-quick-link">
+            <span class="icon">🚚</span> Delivery Orders
+        </a>
+    </div>
+
+    <!-- RECENT DELIVERY ORDERS -->
+    <div class="sd-panel">
+        <div class="sd-panel-head">
+            <h2>Recent Delivery Orders</h2>
+            <a href="{% url 'sales_management:delivery_order_list' %}">View All →</a>
+        </div>
+        {% if recent_dos %}
+            <div class="sd-table-wrap">
+                <table class="sd-table">
+                    <thead>
+                        <tr>
+                            <th>DO #</th>
+                            <th>Customer</th>
+                            <th>Warehouse</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for do in recent_dos %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'sales_management:delivery_order_detail' do.pk %}"
+                                       style="color:#174ea6;font-weight:750;text-decoration:none;">
+                                        {{ do.do_number|default:do.pk }}
+                                    </a>
+                                </td>
+                                <td>{{ do.customer.company_name|default:"—" }}</td>
+                                <td>{{ do.warehouse|default:"—" }}</td>
+                                <td>
+                                    {% if do.status == "DISPATCHED" %}
+                                        <span class="sd-badge green">{{ do.status }}</span>
+                                    {% elif do.status == "CANCELLED" %}
+                                        <span class="sd-badge red">{{ do.status }}</span>
+                                    {% elif do.status %}
+                                        <span class="sd-badge amber">{{ do.status }}</span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ do.do_date|date:"d-m-Y"|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="sd-empty">No delivery orders found.</div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

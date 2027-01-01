@@ -1,0 +1,329 @@
+{% extends "products/base.html" %}
+
+{% block title %}Add Supplier Invoice | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.invoice-wrap { max-width: 1250px; margin: 28px auto; padding: 0 18px 35px; }
+.invoice-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+.invoice-header h1 { margin: 0; color: #172554; font-size: 26px; font-weight: 750; }
+.invoice-subtitle { color: #64748b; margin: 7px 0 0; font-size: 14px; }
+.invoice-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 13px; padding: 22px; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(15, 23, 42, .04); }
+.invoice-panel h2 { margin: 0 0 18px; color: #172554; font-size: 18px; }
+.invoice-details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.invoice-detail { min-width: 0; }
+.invoice-detail label, .invoice-field label { display: block; color: #475569; font-size: 13px; font-weight: 650; margin-bottom: 7px; }
+.invoice-detail-value { min-height: 42px; padding: 11px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; color: #0f172a; font-size: 14px; overflow-wrap: anywhere; }
+.invoice-field { min-width: 0; }
+.invoice-field input, .invoice-field select, .invoice-field textarea, .invoice-material-table input, .invoice-material-table select { width: 100%; box-sizing: border-box; min-height: 41px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 11px; color: #0f172a; background: #fff; font: inherit; }
+.invoice-field textarea { min-height: 85px; resize: vertical; }
+.invoice-field input:focus, .invoice-field select:focus, .invoice-field textarea:focus, .invoice-material-table input:focus, .invoice-material-table select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .10); }
+.invoice-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.invoice-form-grid .full-width { grid-column: 1 / -1; }
+.invoice-required { color: #dc2626; }
+.invoice-errors, .invoice-form-errors { color: #b91c1c; font-size: 12px; margin-top: 6px; }
+.invoice-alert { padding: 12px 14px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.invoice-warning { padding: 12px 14px; border: 1px solid #fde68a; background: #fffbeb; color: #92400e; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.invoice-material-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.invoice-material-header h2 { margin: 0; }
+.invoice-muted { color: #64748b; font-size: 13px; margin-top: 5px; }
+.invoice-table-wrap { width: 100%; overflow-x: auto; }
+.invoice-material-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+.invoice-material-table th, .invoice-material-table td { padding: 12px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; font-size: 13px; }
+.invoice-material-table th { background: #f8fafc; color: #475569; font-weight: 700; }
+.invoice-material-table td:first-child { min-width: 320px; }
+.invoice-material-table td:nth-child(2) { min-width: 160px; }
+.invoice-material-table td:nth-child(3) { min-width: 190px; }
+.invoice-material-table td:last-child { width: 90px; }
+.invoice-btn { display: inline-flex; justify-content: center; align-items: center; border: 0; border-radius: 7px; padding: 10px 16px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: .15s ease; }
+.invoice-btn-primary { background: #1d4ed8; color: #fff; }
+.invoice-btn-primary:hover { background: #1e40af; }
+.invoice-btn-secondary { background: #e2e8f0; color: #334155; }
+.invoice-btn-secondary:hover { background: #cbd5e1; }
+.invoice-btn-danger { background: #fee2e2; color: #991b1b; padding: 8px 11px; }
+.invoice-btn-danger:hover { background: #fecaca; }
+.invoice-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.invoice-row-error { color: #b91c1c; font-size: 12px; margin-top: 5px; }
+.invoice-delete-control { display: none; }
+.invoice-empty { color: #64748b; padding: 18px; text-align: center; }
+@media (max-width: 800px) { .invoice-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+    .invoice-wrap { margin-top: 18px; padding-left: 12px; padding-right: 12px; }
+    .invoice-panel { padding: 15px; }
+    .invoice-details-grid, .invoice-form-grid { grid-template-columns: 1fr; }
+    .invoice-form-grid .full-width { grid-column: auto; }
+    .invoice-header h1 { font-size: 22px; }
+    .invoice-actions { flex-direction: column; }
+    .invoice-actions .invoice-btn { width: 100%; box-sizing: border-box; }
+}
+</style>
+
+<div class="invoice-wrap">
+
+    <div class="invoice-header">
+        <div>
+            <h1>{{ title|default:"Add Supplier Invoice" }}</h1>
+            <p class="invoice-subtitle">
+                Record the supplier invoice and allocate billed quantities
+                against materials received in this GRN.
+            </p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="invoice-alert">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="invoice-alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% if formset.non_form_errors %}
+            <div class="invoice-alert">{{ formset.non_form_errors }}</div>
+        {% endif %}
+
+        <!-- GRN DETAILS -->
+        <section class="invoice-panel">
+            <h2>GRN Details</h2>
+            <div class="invoice-details-grid">
+                <div class="invoice-detail">
+                    <label>GRN Number</label>
+                    <div class="invoice-detail-value">{{ grn.grn_number }}</div>
+                </div>
+                <div class="invoice-detail">
+                    <label>GRN Date</label>
+                    <div class="invoice-detail-value">{{ grn.grn_date|date:"d-m-Y" }}</div>
+                </div>
+                <div class="invoice-detail">
+                    <label>Supplier</label>
+                    <div class="invoice-detail-value">{{ grn.supplier.name }}</div>
+                </div>
+                <div class="invoice-detail">
+                    <label>Supplier Code</label>
+                    <div class="invoice-detail-value">{{ grn.supplier.supplier_code }}</div>
+                </div>
+                <div class="invoice-detail">
+                    <label>Purchase Order</label>
+                    <div class="invoice-detail-value">{{ grn.po_number|default:"—" }}</div>
+                </div>
+                <div class="invoice-detail">
+                    <label>Warehouse</label>
+                    <div class="invoice-detail-value">{{ grn.get_warehouse_display|default:grn.warehouse }}</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INVOICE DETAILS -->
+        <section class="invoice-panel">
+            <h2>Invoice Details</h2>
+            <div class="invoice-form-grid">
+                <div class="invoice-field">
+                    <label for="{{ form.invoice_number.id_for_label }}">
+                        Invoice Number <span class="invoice-required">*</span>
+                    </label>
+                    {{ form.invoice_number }}
+                    {% for error in form.invoice_number.errors %}
+                        <div class="invoice-errors">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="invoice-field">
+                    <label for="{{ form.invoice_date.id_for_label }}">
+                        Invoice Date <span class="invoice-required">*</span>
+                    </label>
+                    {{ form.invoice_date }}
+                    {% for error in form.invoice_date.errors %}
+                        <div class="invoice-errors">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="invoice-field full-width">
+                    <label for="{{ form.remarks.id_for_label }}">Remarks</label>
+                    {{ form.remarks }}
+                    {% for error in form.remarks.errors %}
+                        <div class="invoice-errors">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- MATERIAL BILLING -->
+        <section class="invoice-panel">
+
+            {% if has_billable is False %}
+                <div class="invoice-warning">
+                    ⚠ All materials in this GRN are already fully billed. There is nothing left to invoice.
+                </div>
+            {% endif %}
+
+            <div class="invoice-material-header">
+                <div>
+                    <h2>Material Billing</h2>
+                    <div class="invoice-muted">
+                        Select the material and enter the quantity being billed on this supplier invoice.
+                    </div>
+                </div>
+                <button type="button"
+                        class="invoice-btn invoice-btn-primary"
+                        id="add-material-row">
+                    + Add Material
+                </button>
+            </div>
+
+            {{ formset.management_form }}
+
+            <div class="invoice-table-wrap">
+                <table class="invoice-material-table">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Billed Quantity</th>
+                            <th>Remarks</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="invoice-material-rows">
+                        {% for allocation_form in formset %}
+                            <tr class="invoice-allocation-row">
+                                {% for hidden in allocation_form.hidden_fields %}
+                                    {{ hidden }}
+                                {% endfor %}
+
+                                <td>
+                                    {{ allocation_form.grn_item }}
+                                    {% for error in allocation_form.grn_item.errors %}
+                                        <div class="invoice-row-error">{{ error }}</div>
+                                    {% endfor %}
+                                    {% if allocation_form.non_field_errors %}
+                                        <div class="invoice-row-error">{{ allocation_form.non_field_errors }}</div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ allocation_form.billed_quantity }}
+                                    {% for error in allocation_form.billed_quantity.errors %}
+                                        <div class="invoice-row-error">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ allocation_form.remarks }}
+                                    {% for error in allocation_form.remarks.errors %}
+                                        <div class="invoice-row-error">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    <span class="invoice-delete-control">
+                                        {{ allocation_form.DELETE }}
+                                    </span>
+                                    <button type="button"
+                                            class="invoice-btn invoice-btn-danger remove-material-row">
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="invoice-empty">
+                                    No material rows are available.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty form used by Add Material -->
+            <template id="empty-material-form">
+                <tr class="invoice-allocation-row">
+                    {% for hidden in formset.empty_form.hidden_fields %}
+                        {{ hidden }}
+                    {% endfor %}
+                    <td>{{ formset.empty_form.grn_item }}</td>
+                    <td>{{ formset.empty_form.billed_quantity }}</td>
+                    <td>{{ formset.empty_form.remarks }}</td>
+                    <td>
+                        <span class="invoice-delete-control">
+                            {{ formset.empty_form.DELETE }}
+                        </span>
+                        <button type="button"
+                                class="invoice-btn invoice-btn-danger remove-material-row">
+                            Remove
+                        </button>
+                    </td>
+                </tr>
+            </template>
+        </section>
+
+        <!-- ACTIONS -->
+        <div class="invoice-actions">
+            <a href="{% url 'purchase_management:material_billing' %}"
+               class="invoice-btn invoice-btn-secondary">
+                Cancel
+            </a>
+            <button type="submit" class="invoice-btn invoice-btn-primary">
+                Save Invoice
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    const addButton = document.getElementById("add-material-row");
+    const rowsContainer = document.getElementById("invoice-material-rows");
+    const emptyTemplate = document.getElementById("empty-material-form");
+    const totalFormsInput = document.getElementById("id_allocations-TOTAL_FORMS");
+
+    if (!addButton || !rowsContainer || !emptyTemplate || !totalFormsInput) {
+        return;
+    }
+
+    function addMaterialRow() {
+        const currentIndex = parseInt(totalFormsInput.value, 10);
+        if (Number.isNaN(currentIndex)) return;
+
+        const html = emptyTemplate.innerHTML.replace(/__prefix__/g, currentIndex);
+        const temporary = document.createElement("tbody");
+        temporary.innerHTML = html.trim();
+        const newRow = temporary.querySelector("tr");
+        if (!newRow) return;
+
+        rowsContainer.appendChild(newRow);
+        totalFormsInput.value = currentIndex + 1;
+    }
+
+    function removeMaterialRow(button) {
+        const row = button.closest("tr");
+        if (!row) return;
+
+        const deleteInput = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.style.display = "none";
+        } else {
+            row.remove();
+        }
+    }
+
+    addButton.addEventListener("click", addMaterialRow);
+
+    rowsContainer.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-material-row");
+        if (button) {
+            removeMaterialRow(button);
+        }
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,262 @@
+{% extends "products/base.html" %}
+
+{% block title %}
+    {% if is_edit %}Edit Product{% else %}Add Product{% endif %} | Product Master
+{% endblock %}
+
+{% block content %}
+
+<style>
+.pm-page { max-width: 1350px; margin: 0 auto; padding: 24px; color: #334155; }
+.pm-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 22px; }
+.pm-header h1 { margin: 0; color: #0f172a; font-size: 26px; font-weight: 750; }
+.pm-header p { margin: 6px 0 0; color: #64748b; font-size: 13px; }
+.pm-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 13px; overflow: hidden; box-shadow: 0 4px 15px rgba(15,23,42,.04); }
+.pm-code-box { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin: 20px; padding: 17px 20px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; }
+.pm-code-label { display: block; margin-bottom: 5px; color: #475569; font-size: 11px; font-weight: 750; text-transform: uppercase; }
+.pm-code-value { color: #1d4ed8; font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+.pm-code-help { margin-top: 5px; color: #64748b; font-size: 11px; }
+.pm-tabs { display: flex; gap: 5px; padding: 0 20px; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
+.pm-tab { flex-shrink: 0; padding: 14px 17px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #64748b; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pm-tab:hover { color: #2563eb; }
+.pm-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+.pm-panel { display: none; padding: 25px; }
+.pm-panel.active { display: block; }
+.pm-section-title { margin: 0 0 6px; color: #0f172a; font-size: 17px; font-weight: 750; }
+.pm-section-description { margin: 0 0 22px; color: #64748b; font-size: 12px; }
+.pm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.pm-field { min-width: 0; }
+.pm-field-full { grid-column: 1 / -1; }
+.pm-field label { display: block; margin-bottom: 7px; color: #334155; font-size: 12px; font-weight: 700; }
+.pm-field .form-control { width: 100%; min-height: 42px; padding: 10px 12px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-size: 13px; outline: none; }
+.pm-field textarea.form-control { min-height: 90px; resize: vertical; }
+.pm-field .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px #dbeafe; }
+.pm-field .form-control:disabled,
+.pm-field .form-control:read-only { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+.pm-help { display: block; margin-top: 6px; color: #64748b; font-size: 11px; line-height: 1.5; }
+.pm-error { display: block; margin-top: 6px; color: #dc2626; font-size: 11px; font-weight: 650; }
+.pm-check-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.pm-check-card { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; cursor: pointer; }
+.pm-check-card:hover { border-color: #93c5fd; background: #eff6ff; }
+.pm-check-card label { margin: 0; color: #334155; font-size: 12px; font-weight: 650; cursor: pointer; }
+.pm-check-card input { width: 16px; height: 16px; accent-color: #2563eb; }
+.pm-document-note { margin-bottom: 20px; padding: 14px 16px; border: 1px solid #dbeafe; border-radius: 8px; background: #eff6ff; color: #1e40af; font-size: 12px; line-height: 1.6; }
+.pm-stock-table-wrap { width: 100%; overflow-x: auto; }
+.pm-stock-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+.pm-stock-table th, .pm-stock-table td { padding: 10px 10px; border-bottom: 1px solid #edf2f7; font-size: 12px; vertical-align: middle; }
+.pm-stock-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 11px; text-align: left; white-space: nowrap; }
+.pm-stock-table td .form-control { width: 100%; min-height: 36px; padding: 6px 8px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #0f172a; font-size: 12px; }
+.pm-stock-table td input[type="checkbox"] { width: 16px; height: 16px; accent-color: #dc2626; }
+.pm-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 25px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+.pm-footer-left, .pm-footer-right { display: flex; gap: 9px; flex-wrap: wrap; }
+.pm-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 41px; padding: 10px 17px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pm-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.pm-btn-primary:hover { background: #1d4ed8; color: #fff; }
+.pm-nonfield-errors { margin: 20px; padding: 13px 16px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; font-size: 12px; }
+@media (max-width: 900px) {
+    .pm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pm-check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .pm-page { padding: 12px; }
+    .pm-grid, .pm-check-grid { grid-template-columns: 1fr; }
+    .pm-panel { padding: 18px 15px; }
+    .pm-footer-left, .pm-footer-right { width: 100%; }
+    .pm-footer .pm-btn { flex: 1; }
+}
+</style>
+
+<div class="pm-page">
+    <div class="pm-header">
+        <div>
+            <h1>{% if is_edit %}Edit Product{% else %}Add New Product{% endif %}</h1>
+            <p>Manage product information, technical specifications, documents and warehouse stock.</p>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="pm-btn">Back to Products</a>
+    </div>
+
+    <div class="pm-card">
+        <div class="pm-code-box">
+            <div>
+                <span class="pm-code-label">Product Code</span>
+                <div class="pm-code-value">
+                    {% if is_edit %}{{ product.code }}{% else %}AVG-XXXXXX{% endif %}
+                </div>
+                <div class="pm-code-help">
+                    {% if is_edit %}Existing product code cannot be changed.{% else %}Automatically generated when you save this product.{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <form method="post" id="productForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="pm-nonfield-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="pm-tabs">
+                <button type="button" class="pm-tab active" data-tab-target="basic">1. Basic Details</button>
+                <button type="button" class="pm-tab" data-tab-target="technical">2. Technical</button>
+                <button type="button" class="pm-tab" data-tab-target="documents">3. Documents</button>
+                <button type="button" class="pm-tab" data-tab-target="stock">4. Stock Details</button>
+            </div>
+
+            <!-- TAB 1: BASIC -->
+            <section class="pm-panel active" data-tab-panel="basic">
+                <h2 class="pm-section-title">Basic Product Information</h2>
+                <div class="pm-grid">
+                    {% for field in form.basic_fields %}
+                        <div class="pm-field {% if field.name == 'desc' %}pm-field-full{% endif %}">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %} *{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                            {% for error in field.errors %}<span class="pm-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- TAB 2: TECHNICAL -->
+            <section class="pm-panel" data-tab-panel="technical">
+                <h2 class="pm-section-title">Technical Specifications</h2>
+                <div class="pm-grid">
+                    {% for field in form.technical_fields %}
+                        <div class="pm-field {% if field.name == 'technical_notes' %}pm-field-full{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                            {% for error in field.errors %}<span class="pm-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- TAB 3: DOCUMENTS -->
+            <section class="pm-panel" data-tab-panel="documents">
+                <h2 class="pm-section-title">Product Documents</h2>
+                <div class="pm-document-note">
+                    Mark the document availability below. This section records availability only.
+                </div>
+                <div class="pm-check-grid">
+                    {% for field in form.document_fields %}
+                        <div>
+                            <div class="pm-check-card">
+                                {{ field }}
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            </div>
+                            {% for error in field.errors %}<span class="pm-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- TAB 4: STOCK -->
+            <section class="pm-panel" data-tab-panel="stock">
+                <h2 class="pm-section-title">Warehouse and Stock Details</h2>
+                <div class="pm-grid">
+                    {% for field in form.stock_fields %}
+                        <div class="pm-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                            {% for error in field.errors %}<span class="pm-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <hr style="margin:28px 0;border:0;border-top:1px solid #e2e8f0;">
+                <h3 class="pm-section-title" style="font-size:15px;">Opening Stock by Warehouse</h3>
+                <p class="pm-section-description">
+                    Set opening stock, minimum stock and reorder quantity for each warehouse.
+                    Opening stock cannot be changed after the warehouse row is created.
+                </p>
+
+                {{ stock_formset.management_form }}
+
+                {% if stock_formset.non_form_errors %}
+                    <div class="pm-nonfield-errors">{{ stock_formset.non_form_errors }}</div>
+                {% endif %}
+
+                <div class="pm-stock-table-wrap">
+                    <table class="pm-stock-table">
+                        <thead>
+                            <tr>
+                                <th>Warehouse</th>
+                                <th>Opening Stock</th>
+                                <th>Minimum Stock</th>
+                                <th>Reorder Qty</th>
+                                <th style="text-align:center;">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for subform in stock_formset %}
+                                <tr>
+                                    <td>
+                                        {{ subform.id }}
+                                        {{ subform.warehouse }}
+                                        {% for err in subform.warehouse.errors %}<span class="pm-error">{{ err }}</span>{% endfor %}
+                                    </td>
+                                    <td>
+                                        {{ subform.opening_stock }}
+                                        {% for err in subform.opening_stock.errors %}<span class="pm-error">{{ err }}</span>{% endfor %}
+                                    </td>
+                                    <td>
+                                        {{ subform.minimum_stock }}
+                                        {% for err in subform.minimum_stock.errors %}<span class="pm-error">{{ err }}</span>{% endfor %}
+                                    </td>
+                                    <td>
+                                        {{ subform.reorder_quantity }}
+                                        {% for err in subform.reorder_quantity.errors %}<span class="pm-error">{{ err }}</span>{% endfor %}
+                                    </td>
+                                    <td style="text-align:center;">{{ subform.DELETE }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="pm-footer">
+                <div class="pm-footer-left">
+                    <a href="{% url 'products:product_list' %}" class="pm-btn">Cancel</a>
+                </div>
+                <div class="pm-footer-right">
+                    <button type="button" class="pm-btn" id="previousTab">Previous</button>
+                    <button type="button" class="pm-btn" id="nextTab">Next</button>
+                    <button type="submit" class="pm-btn pm-btn-primary">
+                        {% if is_edit %}Update Product{% else %}Save Product{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = Array.from(document.querySelectorAll("[data-tab-target]"));
+    const panels = Array.from(document.querySelectorAll("[data-tab-panel]"));
+    const previousButton = document.getElementById("previousTab");
+    const nextButton = document.getElementById("nextTab");
+    let currentIndex = 0;
+
+    function showTab(index) {
+        if (index < 0 || index >= tabs.length) return;
+        currentIndex = index;
+        tabs.forEach((tab, i) => tab.classList.toggle("active", i === index));
+        panels.forEach((panel, i) => panel.classList.toggle("active", i === index));
+        if (previousButton) previousButton.disabled = (index === 0);
+        if (nextButton) nextButton.disabled = (index === tabs.length - 1);
+    }
+
+    tabs.forEach((tab, index) => tab.addEventListener("click", () => showTab(index)));
+    if (previousButton) previousButton.addEventListener("click", () => showTab(currentIndex - 1));
+    if (nextButton) nextButton.addEventListener("click", () => showTab(currentIndex + 1));
+    showTab(0);
+});
+</script>
+
+{% endblock %}

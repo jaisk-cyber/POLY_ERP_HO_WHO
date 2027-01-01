@@ -1,0 +1,194 @@
+{% extends "products/base.html" %}
+
+{% block title %}Delivery Challan {{ challan.challan_number }} | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.dcd-page { max-width: 1200px; margin: 25px auto; padding: 0 20px 40px; color: #263449; }
+.dcd-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 22px; }
+.dcd-title { font-size: 25px; font-weight: 750; margin: 0; }
+.dcd-muted { color: #7b8798; font-size: 12px; margin-top: 6px; }
+.dcd-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.dcd-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #dce3ec; border-radius: 7px; background: white; color: #344258; text-decoration: none; font-size: 13px; font-weight: 650; cursor: pointer; }
+.dcd-btn-primary { color: white; background: #1754a5; border-color: #1754a5; }
+.dcd-btn-success { color: white; background: #15803d; border-color: #15803d; }
+.dcd-btn-danger { color: #b91c1c; border-color: #f0cccc; }
+.dcd-card { background: white; border: 1px solid #e5eaf0; border-radius: 10px; margin-bottom: 19px; overflow: hidden; }
+.dcd-card-header { padding: 17px 20px; background: #fafbfd; border-bottom: 1px solid #edf0f4; }
+.dcd-card-header h3 { font-size: 16px; font-weight: 750; margin: 0; }
+.dcd-card-body { padding: 22px; }
+.dcd-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.dcd-info-label { font-size: 11px; font-weight: 700; color: #8792a3; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; }
+.dcd-info-value { font-size: 14px; font-weight: 600; color: #253247; }
+.dcd-table-wrap { width: 100%; overflow-x: auto; }
+.dcd-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+.dcd-table th { background: #f5f7fa; color: #64748b; padding: 12px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; text-align: left; border-bottom: 1px solid #e5eaf0; }
+.dcd-table td { padding: 12px 10px; border-bottom: 1px solid #edf0f4; font-size: 13px; }
+.dcd-status { display: inline-block; padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 750; background: #f1f5f9; color: #475569; }
+.dcd-status-draft { background: #f1f5f9; color: #475569; }
+.dcd-status-dispatched { background: #dcfce7; color: #166534; }
+.dcd-status-cancelled { background: #fee2e2; color: #991b1b; }
+.dcd-alert { padding: 13px 16px; border-radius: 7px; margin-bottom: 18px; font-size: 13px; }
+.dcd-alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.dcd-alert-error { background: #fff0f0; border: 1px solid #f3cccc; color: #a52d2d; }
+.dcd-actions-bottom { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 16px; }
+.dcd-inline-form { display: inline; }
+@media(max-width: 600px) { .dcd-page { padding: 0 11px 25px; } .dcd-title { font-size: 21px; } .dcd-info-grid { grid-template-columns: 1fr; } .dcd-actions-bottom .dcd-btn { width: 100%; } }
+</style>
+
+<div class="dcd-page">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="dcd-alert {% if message.tags == 'error' %}dcd-alert-error{% else %}dcd-alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- HEADER -->
+    <div class="dcd-header">
+        <div>
+            <h1 class="dcd-title">{{ challan.challan_number }}</h1>
+            <div class="dcd-muted">
+                Created on {{ challan.created_at|date:"d-m-Y H:i" }}
+                {% if challan.created_by %}by {{ challan.created_by.get_full_name|default:challan.created_by.username }}{% endif %}
+            </div>
+        </div>
+
+        <div class="dcd-actions">
+            <a href="{% url 'sales_management:delivery_challan_list' %}" class="dcd-btn">← All Challans</a>
+            {% if challan.status == "DRAFT" %}
+                <a href="{% url 'sales_management:delivery_challan_edit' challan.pk %}" class="dcd-btn">Edit</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- SUMMARY CARD -->
+    <div class="dcd-card">
+        <div class="dcd-card-header">
+            <h3>Delivery Challan Summary</h3>
+        </div>
+        <div class="dcd-card-body">
+            <div class="dcd-info-grid">
+                <div>
+                    <div class="dcd-info-label">Status</div>
+                    <div class="dcd-info-value">
+                        <span class="dcd-status dcd-status-{{ challan.status|lower }}">
+                            {{ challan.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Challan Date</div>
+                    <div class="dcd-info-value">{{ challan.challan_date|date:"d-m-Y" }}</div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Sales Order</div>
+                    <div class="dcd-info-value">
+                        <a href="{% url 'sales_management:sales_order_detail' challan.sales_order.pk %}">
+                            {{ challan.sales_order.order_number }}
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Customer</div>
+                    <div class="dcd-info-value">{{ challan.customer.company_name }}</div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Warehouse</div>
+                    <div class="dcd-info-value">{{ challan.warehouse }}</div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Total Quantity</div>
+                    <div class="dcd-info-value">{{ challan.total_quantity|floatformat:3 }}</div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Vehicle Number</div>
+                    <div class="dcd-info-value">{{ challan.vehicle_number|default:"—" }}</div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Transporter</div>
+                    <div class="dcd-info-value">{{ challan.transporter_name|default:"—" }}</div>
+                </div>
+                <div>
+                    <div class="dcd-info-label">Transport Document</div>
+                    <div class="dcd-info-value">{{ challan.transport_document_number|default:"—" }}</div>
+                </div>
+            </div>
+            {% if challan.dispatch_remarks %}
+                <div style="margin-top:18px;">
+                    <div class="dcd-info-label">Dispatch Remarks</div>
+                    <div class="dcd-info-value" style="font-weight:400; color:#475569;">{{ challan.dispatch_remarks }}</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="dcd-card">
+        <div class="dcd-card-header">
+            <h3>Delivery Items</h3>
+        </div>
+        <div class="dcd-table-wrap">
+            <table class="dcd-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Ordered Qty</th>
+                        <th>Dispatch Qty</th>
+                        <th>UOM</th>
+                        <th>Batch / Lot</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.sales_order_item.quantity|floatformat:3 }}</td>
+                            <td><strong>{{ item.quantity|floatformat:3 }}</strong></td>
+                            <td>{{ item.uom }}</td>
+                            <td>{{ item.batch_lot_number|default:"—" }}</td>
+                            <td>{{ item.remarks|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align:center; color:#94a3b8;">No items.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="dcd-actions-bottom">
+        {% if challan.status == "DRAFT" %}
+            <form method="post" action="{% url 'sales_management:delivery_challan_cancel' challan.pk %}" class="dcd-inline-form"
+                  onsubmit="return confirm('Cancel this Delivery Challan?');">
+                {% csrf_token %}
+                <button type="submit" class="dcd-btn dcd-btn-danger">Cancel Challan</button>
+            </form>
+
+            <form method="post" action="{% url 'sales_management:delivery_challan_dispatch' challan.pk %}" class="dcd-inline-form"
+                  onsubmit="return confirm('Dispatch this Delivery Challan? Stock will be reduced immediately.');">
+                {% csrf_token %}
+                <button type="submit" class="dcd-btn dcd-btn-success">Dispatch Challan</button>
+            </form>
+        {% endif %}
+
+        {% if challan.status == "DISPATCHED" %}
+            <a href="{% url 'sales_management:sales_invoice_create' %}?sales_order={{ challan.sales_order.pk }}"
+               class="dcd-btn dcd-btn-primary">
+                Create Invoice from this Challan
+            </a>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

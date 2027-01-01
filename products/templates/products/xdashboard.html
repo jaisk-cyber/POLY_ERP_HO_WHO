@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AVG ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">Welcome, {{ user.get_full_name|default:user.get_username }}</h2>
+  <span class="badge bg-secondary">{{ role|default:"User" }}</span>
+</div>
+
+<!-- ============ PRODUCT MASTER CARD ============ -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">📦 Product Master</h5>
+          <a href="{% url 'products:product_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="row text-center">
+          <div class="col"><div class="stat-value">{{ product_stats.total }}</div><div class="stat-label">Total Products</div></div>
+          <div class="col"><div class="stat-value text-success">{{ product_stats.active }}</div><div class="stat-label">Active</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PURCHASE + SALES ============ -->
+<div class="row g-3">
+
+  {% if can_view_purchase %}
+  <div class="col-lg-6">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">🛒 Purchase Management</h5>
+          <a href="{% url 'purchase_management:dashboard' %}" class="btn btn-sm btn-outline-primary">Open</a>
+        </div>
+        <div class="row text-center g-2">
+          <div class="col-6"><div class="stat-value">{{ purchase_stats.suppliers }}</div><div class="stat-label">Suppliers</div></div>
+          <div class="col-6"><div class="stat-value text-warning">{{ purchase_stats.open_pos }}</div><div class="stat-label">Open POs</div></div>
+          <div class="col-6"><div class="stat-value text-danger">{{ purchase_stats.pending_grns }}</div><div class="stat-label">Pending GRNs</div></div>
+          <div class="col-6"><div class="stat-value text-success">{{ purchase_stats.completed_grns }}</div><div class="stat-label">Completed GRNs</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if can_view_sales %}
+  <div class="col-lg-6">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">💰 Sales Management</h5>
+          <a href="/sales_management/delivery-orders/" class="btn btn-sm btn-outline-primary">Open</a>
+        </div>
+        <div class="row text-center g-2">
+          <div class="col-6"><div class="stat-value">{{ sales_stats.customers }}</div><div class="stat-label">Customers</div></div>
+          <div class="col-6"><div class="stat-value text-warning">{{ sales_stats.open_orders }}</div><div class="stat-label">Open Orders</div></div>
+          <div class="col-6"><div class="stat-value">{{ sales_stats.delivery_orders }}</div><div class="stat-label">Delivery Orders</div></div>
+          <div class="col-6"><div class="stat-value text-success">{{ sales_stats.invoices }}</div><div class="stat-label">Invoices</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

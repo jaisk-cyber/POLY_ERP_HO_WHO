@@ -1,0 +1,256 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}Customer Master | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.customer-wrap {
+    max-width: 1400px;
+    margin: 10px auto;
+}
+
+.customer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.customer-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.customer-subtitle {
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.customer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.customer-btn:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+.customer-card {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(15,23,42,.04);
+}
+
+.customer-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.customer-count {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.customer-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.customer-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.customer-table th {
+    padding: 13px 16px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 750;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.customer-table td {
+    padding: 15px 16px;
+    border-top: 1px solid #f1f5f9;
+    color: #334155;
+    font-size: 13px;
+}
+
+.customer-table tr:hover td {
+    background: #f8fafc;
+}
+
+.customer-code {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.customer-name {
+    color: #0f172a;
+    font-weight: 650;
+}
+
+.customer-action {
+    display: inline-block;
+    padding: 6px 11px;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.customer-action:hover {
+    background: #eff6ff;
+}
+
+.customer-empty {
+    padding: 45px 20px;
+    color: #64748b;
+    text-align: center;
+}
+
+.customer-empty strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #0f172a;
+    font-size: 16px;
+}
+
+@media(max-width:600px) {
+    .customer-title {
+        font-size: 21px;
+    }
+
+    .customer-header {
+        align-items: flex-start;
+    }
+}
+</style>
+
+<div class="customer-wrap">
+
+    <div class="customer-header">
+
+        <div>
+            <h1 class="customer-title">Customer Master</h1>
+            <div class="customer-subtitle">
+                Manage your AVG Polymers customers.
+            </div>
+        </div>
+
+        <a href="{% url 'sales_management:customer_create' %}"
+           class="customer-btn">
+            + Add Customer
+        </a>
+
+    </div>
+
+    <section class="customer-card">
+
+        <div class="customer-card-head">
+            <strong>Customer List</strong>
+
+            <span class="customer-count">
+                {{ customers|length }} customer{{ customers|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="customer-table-wrap">
+
+            <table class="customer-table">
+
+                <thead>
+                    <tr>
+                        <th>Customer Code</th>
+                        <th>Customer Name</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for customer in customers %}
+
+                    <tr>
+
+                        <td class="customer-code">
+                            {{ customer.customer_code }}
+                        </td>
+
+                        <td class="customer-name">
+                            {{ customer.company_name }}
+                        </td>
+
+                        <td>
+                            {{ customer.get_status_display|default:customer.status|default:"Active" }}
+                        </td>
+
+                        <td>
+                            <a class="customer-action"
+                               href="{% url 'sales_management:customer_edit' customer.pk %}">
+                                Edit
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4">
+                            <div class="customer-empty">
+                                <strong>No Customers Found</strong>
+                                Add your first customer to get started.
+                                <br><br>
+                                <a href="{% url 'sales_management:customer_create' %}"
+                                   class="customer-btn">
+                                    + Create Customer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

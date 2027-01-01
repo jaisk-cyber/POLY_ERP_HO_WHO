@@ -1,0 +1,60 @@
+{% extends "products/base.html" %}
+
+{% block title %}{{ title }} | AVG Polymers{% endblock %}
+
+{% block content %}
+<style>
+.sf-wrap { max-width:600px; margin:40px auto; padding:0 18px; }
+.sf-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+.sf-card h2 { margin-top: 0; margin-bottom: 20px; color: #172554; font-size: 22px; }
+.sf-field label { display:block; font-size:14px; font-weight:600; margin-bottom:8px; color:#334155; }
+.sf-field input { width:100%; box-sizing:border-box; padding:12px; border:1px solid #cbd5e1; border-radius:7px; font-size: 15px; }
+.sf-field input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.sf-errors { color:#b91c1c; font-size:12px; margin-top: 6px; }
+.sf-actions { display:flex; gap:12px; margin-top:25px; }
+.sf-btn { padding:12px 20px; border:0; border-radius:7px; background:#1d4ed8; color:white; text-decoration:none; cursor:pointer; font-weight: 600; font-size: 14px; flex: 1; text-align: center;}
+.sf-btn:hover { background: #1e40af; }
+.sf-btn-secondary { background:#e2e8f0; color:#334155; }
+.sf-btn-secondary:hover { background: #cbd5e1; }
+</style>
+
+<div class="sf-wrap">
+    <div class="sf-card">
+        <h2>{{ title|default:"Add Supplier" }}</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="padding: 12px; background: #fef2f2; color: #991b1b; border-radius: 7px; margin-bottom: 20px; border: 1px solid #fecaca;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="sf-errors" style="margin-bottom: 20px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="sf-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small style="color: #64748b; display: block; margin-top: 5px;">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="sf-errors">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="sf-actions">
+                <button class="sf-btn" type="submit">Save Supplier</button>
+                <a class="sf-btn sf-btn-secondary" href="{% url 'purchase_management:supplier_list' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

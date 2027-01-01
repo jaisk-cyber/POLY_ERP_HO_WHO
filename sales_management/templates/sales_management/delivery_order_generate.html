@@ -1,0 +1,483 @@
+{% extends "products/base.html" %}
+
+{% block title %}{{ page_title|default:"Generate Delivery Order" }} | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.do-page {
+    max-width: 1450px;
+    margin: 25px auto;
+    padding: 0 20px 40px;
+    color: #253247;
+}
+
+.do-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.do-title { margin: 0; font-size: 25px; font-weight: 750; }
+.do-subtitle { color: #778397; font-size: 13px; margin-top: 6px; }
+
+.do-btn {
+    display: inline-flex; justify-content: center; align-items: center;
+    gap: 7px; padding: 10px 17px; border-radius: 7px;
+    border: 1px solid #dce2eb; background: white; color: #334155;
+    text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 650;
+}
+.do-btn:hover { background: #f1f5f9; }
+.do-btn-primary { background: #174ea6; border-color: #174ea6; color: white; }
+.do-btn-primary:hover { background: #123e87; color: white; }
+.do-btn-success { background: #15803d; border-color: #15803d; color: white; }
+.do-btn-danger { color: #c03939; border-color: #f0cccc; }
+
+.do-card {
+    background: white; border: 1px solid #e4e9f0;
+    border-radius: 11px; margin-bottom: 20px; overflow: hidden;
+}
+.do-card-header {
+    padding: 17px 20px; border-bottom: 1px solid #edf0f4; background: #fafbfd;
+}
+.do-card-header h3 { font-size: 16px; font-weight: 750; margin: 0; }
+.do-card-body { padding: 22px; }
+
+.do-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.do-field { min-width: 0; }
+.do-field label {
+    display: block; margin-bottom: 7px; font-size: 12px;
+    font-weight: 700; color: #435168;
+}
+.do-field input, .do-field select, .do-field textarea {
+    width: 100%; min-height: 40px; border: 1px solid #dce2eb;
+    border-radius: 6px; padding: 9px 11px; font-size: 13px;
+    background: #fff; color: #253247;
+}
+.do-field textarea { min-height: 85px; resize: vertical; }
+.do-field input:focus, .do-field select:focus, .do-field textarea:focus {
+    outline: none; border-color: #3977ca;
+    box-shadow: 0 0 0 3px rgba(57,119,202,.10);
+}
+.do-field input[readonly] { background: #f1f5f9; color: #64748b; }
+
+.do-required { color: #dc4444; }
+.do-error { color: #c03939; font-size: 12px; margin-top: 5px; }
+.do-help { font-size: 11px; color: #8792a3; margin-top: 5px; }
+
+.do-alert {
+    padding: 13px 16px; border-radius: 7px; margin-bottom: 18px; font-size: 13px;
+}
+.do-alert-error { background: #fff0f0; border: 1px solid #f3cccc; color: #a52d2d; }
+.do-alert-info { background: #eff6ff; border: 1px solid #d5e5fa; color: #1e40af; }
+
+.do-table-wrap { width: 100%; overflow-x: auto; }
+.do-table {
+    width: 100%; min-width: 850px; border-collapse: collapse;
+}
+.do-table th {
+    background: #f5f7fa; color: #64748b; padding: 12px 10px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
+    text-align: left; border-bottom: 1px solid #e5eaf0;
+}
+.do-table td {
+    padding: 11px 9px; border-bottom: 1px solid #edf0f4; vertical-align: top;
+}
+.do-table input, .do-table select, .do-table textarea {
+    width: 100%; min-width: 90px; min-height: 37px;
+    border: 1px solid #dce2eb; border-radius: 5px; padding: 7px; font-size: 12px;
+}
+
+.do-item-row:hover { background: #fafcff; }
+.do-item-row.do-deleted { display: none; }
+.do-item-number {
+    font-weight: 750; color: #64748b; padding-top: 19px !important;
+}
+
+.do-bottom {
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.do-actions {
+    display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+}
+.do-notice { color: #718096; font-size: 12px; }
+.do-footer {
+    padding: 18px 22px; background: #fafbfd; border-top: 1px solid #edf0f4;
+}
+.do-hidden { display: none !important; }
+
+.do-order-banner {
+    background: #eef5ff; border: 1px solid #cddff7;
+    border-radius: 9px; padding: 15px 18px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; gap: 22px; font-size: 13px;
+}
+.do-order-banner strong { color: #174ea6; }
+
+.do-step {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #174ea6; color: white; font-size: 11px;
+    font-weight: 750; margin-right: 7px;
+}
+
+.do-empty-items {
+    padding: 30px; text-align: center; color: #94a3b8; font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .do-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width: 600px) {
+    .do-page { padding: 0 11px 25px; }
+    .do-title { font-size: 21px; }
+    .do-grid { grid-template-columns: 1fr; }
+    .do-card-body { padding: 15px; }
+    .do-actions, .do-actions .do-btn { width: 100%; }
+}
+</style>
+
+<div class="do-page">
+
+    <!-- HEADER -->
+    <div class="do-header">
+        <div>
+            <h1 class="do-title">
+                {{ page_title|default:"Generate Delivery Order" }}
+            </h1>
+            <div class="do-subtitle">
+                Generate a Delivery Order (DO) against an approved Sales Order.
+            </div>
+        </div>
+
+        <a href="{% url 'sales_management:delivery_order_list' %}" class="do-btn">
+            ← Back to Delivery Orders
+        </a>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="do-alert {% if message.tags == 'error' %}do-alert-error{% else %}do-alert-info{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- STEP 1: SELECT SALES ORDER (only when no order selected) -->
+    {% if not order %}
+    <section class="do-card">
+        <div class="do-card-header">
+            <h3><span class="do-step">1</span> Select Sales Order</h3>
+        </div>
+        <div class="do-card-body">
+
+            <div class="do-alert do-alert-info" style="margin-bottom:16px;">
+                Select an approved Sales Order to auto-load its pending items for delivery.
+            </div>
+
+            <form method="get" action="{% url 'sales_management:delivery_order_generate' %}">
+                <div class="do-grid">
+                    <div class="do-field" style="grid-column: span 2;">
+                        <label for="id_sales_order">Approved Sales Order <span class="do-required">*</span></label>
+                        <select name="sales_order" id="id_sales_order" required>
+                            <option value="">— Select Approved Sales Order —</option>
+                            {% for so in approved_orders %}
+                                <option value="{{ so.pk }}">
+                                    {{ so.order_number }} — {{ so.customer.company_name }}
+                                    (Pending: {{ so.pending_quantity|floatformat:3 }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="do-field" style="display:flex; align-items:flex-end;">
+                        <button type="submit" class="do-btn do-btn-primary" style="width:100%;">
+                            Load Order Items →
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- STEP 2: DO FORM (shown when order is selected) -->
+    {% if order %}
+
+    <!-- ORDER BANNER -->
+    <div class="do-order-banner">
+        <div><strong>Sales Order:</strong> {{ order.order_number }}</div>
+        <div><strong>Customer:</strong> {{ order.customer.company_name }}</div>
+        <div><strong>Warehouse:</strong> {{ order.warehouse }}</div>
+        <div><strong>Order Date:</strong> {{ order.order_date|date:"d-m-Y" }}</div>
+        <div><strong>Pending Qty:</strong> {{ order.pending_quantity|floatformat:3 }}</div>
+        <div><strong>Status:</strong> {{ order.get_status_display }}</div>
+    </div>
+
+    <!-- FORM ERRORS -->
+    {% if form.non_field_errors or formset.non_form_errors %}
+        <div class="do-alert do-alert-error">
+            <strong>Please correct the following errors:</strong>
+            {{ form.non_field_errors }}
+            {{ formset.non_form_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post" id="deliveryOrderForm" novalidate>
+        {% csrf_token %}
+
+        <!-- HIDDEN SALES ORDER -->
+        <input type="hidden" name="sales_order" value="{{ order.pk }}">
+
+        <!-- ============================== -->
+        <!-- DO DETAILS -->
+        <!-- ============================== -->
+        <section class="do-card">
+            <div class="do-card-header">
+                <h3><span class="do-step">2</span> Delivery Order Details</h3>
+            </div>
+            <div class="do-card-body">
+                <div class="do-grid">
+                    {% for field in form %}
+                        {% if field.is_hidden or field.name == "sales_order" %}
+                            {{ field }}
+                        {% else %}
+                            <div class="do-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="do-required">*</span>
+                                    {% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="do-help">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="do-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== -->
+        <!-- DO ITEMS (AUTO-LOADED) -->
+        <!-- ============================== -->
+        <section class="do-card">
+            <div class="do-card-header">
+                <div class="do-bottom">
+                    <div>
+                        <h3><span class="do-step">3</span> Delivery Items</h3>
+                        <div class="do-subtitle">
+                            Pending items from the Sales Order are pre-loaded.
+                            Adjust quantities as needed for this delivery.
+                        </div>
+                    </div>
+                    <button type="button" class="do-btn do-btn-primary" id="addProductRow">
+                        + Add Product
+                    </button>
+                </div>
+            </div>
+
+            <div class="do-card-body">
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                    <div class="do-alert do-alert-error">{{ formset.non_form_errors }}</div>
+                {% endif %}
+
+                <div class="do-table-wrap">
+                    <table class="do-table">
+                        <thead>
+                            <tr>
+                                <th style="width:45px;">#</th>
+                                <th>Product</th>
+                                <th>Ordered Qty</th>
+                                <th>Already Delivered</th>
+                                <th>Pending Qty</th>
+                                <th>Dispatch Qty <span class="do-required">*</span></th>
+                                <th>UOM</th>
+                                <th>Batch / Lot</th>
+                                <th>Remarks</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productRows">
+                            {% for item_form in formset %}
+                                <tr class="do-item-row">
+                                    <td class="do-item-number">{{ forloop.counter }}</td>
+
+                                    {% for hidden in item_form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+
+                                    {% for field in item_form.visible_fields %}
+                                        {% if field.name == "DELETE" %}
+                                            <td class="do-hidden">{{ field }}</td>
+                                        {% elif field.name == "sales_order_item" %}
+                                            <td>
+                                                {{ field }}
+                                                {% for error in field.errors %}
+                                                    <div class="do-error">{{ error }}</div>
+                                                {% endfor %}
+                                            </td>
+                                        {% else %}
+                                            <td>
+                                                {{ field }}
+                                                {% for error in field.errors %}
+                                                    <div class="do-error">{{ error }}</div>
+                                                {% endfor %}
+                                            </td>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    <td>
+                                        <button type="button" class="do-btn do-btn-danger remove-product">
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="20" class="do-empty-items">
+                                        No pending items found for this Sales Order.
+                                        Click "Add Product" to add manually.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="do-notice" style="margin-top:14px;">
+                    Dispatch quantity must not exceed the pending quantity for each item.
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== -->
+        <!-- ACTIONS -->
+        <!-- ============================== -->
+        <section class="do-card">
+            <div class="do-footer">
+                <div class="do-actions">
+                    <a href="{% url 'sales_management:sales_order_detail' order.pk %}" class="do-btn">
+                        Cancel
+                    </a>
+                    <button type="submit" class="do-btn do-btn-primary" id="saveDeliveryOrder">
+                        Generate Delivery Order
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </form>
+    {% endif %}
+
+</div>
+
+<!-- EMPTY FORM TEMPLATE -->
+{% if order %}
+<template id="emptyProductTemplate">
+    <tr class="do-item-row">
+        <td class="do-item-number"></td>
+
+        {% for hidden in formset.empty_form.hidden_fields %}
+            {{ hidden }}
+        {% endfor %}
+
+        {% for field in formset.empty_form.visible_fields %}
+            {% if field.name == "DELETE" %}
+                <td class="do-hidden">{{ field }}</td>
+            {% else %}
+                <td>{{ field }}</td>
+            {% endif %}
+        {% endfor %}
+
+        <td>
+            <button type="button" class="do-btn do-btn-danger remove-product">
+                Remove
+            </button>
+        </td>
+    </tr>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rowsContainer = document.getElementById("productRows");
+    const addButton = document.getElementById("addProductRow");
+    const template = document.getElementById("emptyProductTemplate");
+    const form = document.getElementById("deliveryOrderForm");
+    const saveButton = document.getElementById("saveDeliveryOrder");
+
+    if (!rowsContainer || !addButton || !template || !form) return;
+
+    const prefix = "{{ formset.prefix|escapejs }}";
+    const totalForms = document.getElementById("id_" + prefix + "-TOTAL_FORMS");
+    if (!totalForms) return;
+
+    function updateRowNumbers() {
+        const rows = rowsContainer.querySelectorAll(".do-item-row:not(.do-deleted)");
+        rows.forEach(function (row, index) {
+            const numberCell = row.querySelector(".do-item-number");
+            if (numberCell) numberCell.textContent = index + 1;
+        });
+    }
+
+    function addProductRow() {
+        const index = parseInt(totalForms.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        const temporary = document.createElement("tbody");
+        temporary.innerHTML = html.trim();
+        const newRow = temporary.firstElementChild;
+        if (!newRow) return;
+        rowsContainer.appendChild(newRow);
+        totalForms.value = index + 1;
+        updateRowNumbers();
+    }
+
+    function removeProductRow(button) {
+        const row = button.closest(".do-item-row");
+        if (!row) return;
+        const deleteInput = row.querySelector('input[name$="-DELETE"]');
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.classList.add("do-deleted");
+        } else {
+            row.remove();
+        }
+        updateRowNumbers();
+    }
+
+    addButton.addEventListener("click", addProductRow);
+    rowsContainer.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-product");
+        if (button) removeProductRow(button);
+    });
+
+    form.addEventListener("submit", function () {
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Generating Delivery Order...";
+        }
+    });
+
+    updateRowNumbers();
+});
+</script>
+{% endif %}
+
+{% endblock %}

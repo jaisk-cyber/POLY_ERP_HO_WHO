@@ -1,0 +1,418 @@
+
+{% extends "products/base.html" %}
+
+{% block title %}Sales Orders | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.so-page {
+    max-width: 1450px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.so-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.so-header h1 {
+    margin: 0;
+    color: #172033;
+    font-size: 26px;
+    font-weight: 750;
+}
+
+.so-header p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.so-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+}
+
+.so-btn-primary {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+}
+
+.so-filter {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 18px;
+}
+
+.so-filter form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+}
+
+.so-field {
+    flex: 1;
+    min-width: 180px;
+}
+
+.so-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.so-field input,
+.so-field select {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 0 11px;
+    background: #fff;
+    color: #172033;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.so-table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.so-table-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.so-table-top h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    color: #172033;
+}
+
+.so-count {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.so-table-wrap {
+    overflow-x: auto;
+}
+
+.so-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.so-table th {
+    background: #f8fafc;
+    padding: 13px 14px;
+    text-align: left;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.so-table td {
+    padding: 14px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 12px;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.so-order-link {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 750;
+}
+
+.so-order-link:hover {
+    text-decoration: underline;
+}
+
+.so-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.so-status-approved,
+.so-status-delivered {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.so-status-pending,
+.so-status-partial {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.so-status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.so-status-draft {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.so-empty {
+    padding: 45px 15px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.so-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.so-view {
+    padding: 6px 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.so-edit {
+    padding: 6px 10px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media(max-width: 600px) {
+    .so-page {
+        padding: 0 10px;
+    }
+
+    .so-header h1 {
+        font-size: 22px;
+    }
+
+    .so-header .so-btn {
+        width: 100%;
+    }
+
+    .so-filter form {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="so-page">
+
+    <div class="so-header">
+        <div>
+            <h1>Sales Orders</h1>
+            <p>Create and manage customer sales orders.</p>
+        </div>
+
+        <a href="{% url 'sales_management:sales_order_create' %}"
+           class="so-btn so-btn-primary">
+            + Create Sales Order
+        </a>
+    </div>
+
+    <div class="so-filter">
+        <form method="get">
+
+            <div class="so-field">
+                <label for="so-search">Search Sales Orders</label>
+                <input
+                    type="search"
+                    id="so-search"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Order number, customer, reference..."
+                >
+            </div>
+
+            <div class="so-field">
+                <label for="so-status">Order Status</label>
+                <select name="status" id="so-status">
+                    <option value="">All Statuses</option>
+                    <option value="DRAFT"
+                        {% if selected_status == "DRAFT" %}selected{% endif %}>
+                        Draft
+                    </option>
+                    <option value="PENDING"
+                        {% if selected_status == "PENDING" %}selected{% endif %}>
+                        Pending Approval
+                    </option>
+                    <option value="APPROVED"
+                        {% if selected_status == "APPROVED" %}selected{% endif %}>
+                        Approved
+                    </option>
+                    <option value="PARTIAL"
+                        {% if selected_status == "PARTIAL" %}selected{% endif %}>
+                        Partially Delivered
+                    </option>
+                    <option value="DELIVERED"
+                        {% if selected_status == "DELIVERED" %}selected{% endif %}>
+                        Delivered
+                    </option>
+                    <option value="CANCELLED"
+                        {% if selected_status == "CANCELLED" %}selected{% endif %}>
+                        Cancelled
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="so-btn so-btn-primary">
+                Search
+            </button>
+
+            <a href="{% url 'sales_management:sales_order_list' %}"
+               class="so-btn">
+                Reset
+            </a>
+
+        </form>
+    </div>
+
+    <div class="so-table-card">
+
+        <div class="so-table-top">
+            <h2>Sales Order Register</h2>
+            <span class="so-count">
+                {{ orders|length }} order(s) found
+            </span>
+        </div>
+
+        <div class="so-table-wrap">
+            <table class="so-table">
+
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Order Date</th>
+                        <th>Customer</th>
+                        <th>Warehouse</th>
+                        <th>Order Quantity</th>
+                        <th>Delivered</th>
+                        <th>Pending</th>
+                        <th>Order Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+
+                        <td>
+                            <a class="so-order-link"
+                               href="{% url 'sales_management:sales_order_detail' order.pk %}">
+                                {{ order.order_number }}
+                            </a>
+                        </td>
+
+                        <td>{{ order.order_date|date:"d-m-Y" }}</td>
+
+                        <td>{{ order.customer.company_name }}</td>
+
+                        <td>{{ order.warehouse }}</td>
+
+                        <td>{{ order.total_quantity|floatformat:3 }}</td>
+
+                        <td>{{ order.delivered_quantity|floatformat:3 }}</td>
+
+                        <td>{{ order.pending_quantity|floatformat:3 }}</td>
+
+                        <td>
+                            ₹{{ order.grand_total|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <span class="so-status so-status-{{ order.status|lower }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="so-actions">
+
+                                <a class="so-view"
+                                   href="{% url 'sales_management:sales_order_detail' order.pk %}">
+                                    View
+                                </a>
+
+                                {% if order.status == "DRAFT" %}
+                                <a class="so-edit"
+                                   href="{% url 'sales_management:sales_order_edit' order.pk %}">
+                                    Edit
+                                </a>
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="10">
+                            <div class="so-empty">
+                                No Sales Orders found. Create your first Sales Order.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

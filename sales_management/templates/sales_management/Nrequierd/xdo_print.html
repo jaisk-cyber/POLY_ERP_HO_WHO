@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Delivery Order - {{ order.do_number }}</title>
+    <style>
+        @page { size: A4; margin: 15mm; }
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #111; background: #fff; margin: 0; }
+        
+        .no-print { text-align: right; margin-bottom: 20px; }
+        .no-print button { padding: 8px 16px; font-size: 14px; font-weight: bold; cursor: pointer; background: #1a56db; color: white; border: none; border-radius: 4px; }
+        .no-print button:hover { background: #1e40af; }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1a56db; padding-bottom: 10px; margin-bottom: 20px; }
+        .company-name { font-size: 22px; font-weight: bold; color: #1a56db; }
+        .company-details { font-size: 10px; color: #555; margin-top: 4px; line-height: 1.4; }
+        .doc-title { text-align: right; }
+        .doc-title h1 { margin: 0; font-size: 20px; text-transform: uppercase; color: #111; }
+        .doc-title .do-no { font-size: 14px; font-weight: bold; color: #1a56db; margin-top: 4px; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+        .info-cell { padding: 8px 12px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
+        .info-cell:nth-child(even) { border-right: none; }
+        .info-cell.full { grid-column: 1 / -1; border-right: none; }
+        .info-label { font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: bold; margin-bottom: 2px; }
+        .info-value { font-size: 12px; font-weight: bold; color: #111; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+        th { background-color: #f1f5f9; font-size: 10px; text-transform: uppercase; color: #334155; font-weight: bold; }
+        td { font-size: 11px; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .totals-wrapper { display: flex; justify-content: flex-end; margin-bottom: 30px; }
+        .totals-table { width: 300px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+        .totals-table td { border: none; border-bottom: 1px solid #f1f5f9; padding: 6px 12px; }
+        .totals-table tr:last-child td { border-bottom: none; background-color: #1a56db; color: white; font-size: 13px; font-weight: bold; }
+
+        .signatures { display: flex; justify-content: space-between; margin-top: 50px; padding-top: 10px; }
+        .sig-box { width: 30%; border-top: 1px solid #111; text-align: center; font-size: 10px; font-weight: bold; color: #555; padding-top: 5px; }
+        
+        /* Hide the button when actually printing */
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Print Button (Auto-hidden when printing) -->
+    <div class="no-print">
+        <button onclick="window.print()">🖨️ Click to Print</button>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <div class="company-name">AVG POLYMERS</div>
+            <div class="company-details">
+                Address Line 1, Industrial Area<br>
+                City - Pincode, Maharashtra<br>
+                GSTIN: 27AABCU9603R1Z5 | Phone: +91 98765 43210
+            </div>
+        </div>
+        <div class="doc-title">
+            <h1>Delivery Order</h1>
+            <div class="do-no">{{ order.do_number }}</div>
+        </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="info-grid">
+        <div class="info-cell">
+            <div class="info-label">Customer</div>
+            <div class="info-value">{{ order.customer.company_name }}</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">DO Date</div>
+            <div class="info-value">{{ order.do_date|date:"d-m-Y" }}</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Warehouse</div>
+            <div class="info-value">{{ order.warehouse }}</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Customer Reference</div>
+            <div class="info-value">{{ order.customer_reference|default:"—" }}</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Expected Delivery</div>
+            <div class="info-value">{{ order.expected_delivery_date|date:"d-m-Y"|default:"—" }}</div>
+        </div>
+        <div class="info-cell">
+            <div class="info-label">Status</div>
+            <div class="info-value">{{ order.get_status_display }}</div>
+        </div>
+        {% if order.remarks %}
+        <div class="info-cell full">
+            <div class="info-label">Remarks</div>
+            <div class="info-value" style="font-weight: normal;">{{ order.remarks }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Items Table -->
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30px;" class="text-center">#</th>
+                <th>Product</th>
+                <th>Batch / Lot</th>
+                <th class="text-right">Qty</th>
+                <th class="text-center">UOM</th>
+                <th class="text-right">Rate</th>
+                <th class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>
+                    <strong>{{ item.product.code }}</strong> - {{ item.product.name }}
+                    {% if item.description %}<br><small>{{ item.description }}</small>{% endif %}
+                </td>
+                <td>
+                    {% for batch in item.dispatch_batches.all %}
+                        <div>{{ batch.batch_lot_number }} ({{ batch.quantity }})</div>
+                    {% empty %}
+                        {{ item.batch_lot_number|default:"—" }}
+                    {% endfor %}
+                </td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-center">{{ item.uom }}</td>
+                <td class="text-right">₹{{ item.rate|floatformat:2 }}</td>
+                <td class="text-right">₹{{ item.line_subtotal|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div class="totals-wrapper">
+        <table class="totals-table">
+            <tr>
+                <td>Total Quantity:</td>
+                <td class="text-right">{{ total_qty|floatformat:3 }}</td>
+            </tr>
+            <tr>
+                <td>Subtotal:</td>
+                <td class="text-right">₹{{ subtotal|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Total Tax:</td>
+                <td class="text-right">₹{{ total_tax|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Grand Total:</td>
+                <td class="text-right">₹{{ grand_total|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Signatures -->
+    <div class="signatures">
+        <div class="sig-box">Prepared By</div>
+        <div class="sig-box">Checked By</div>
+        <div class="sig-box">Receiver Signature</div>
+    </div>
+
+</body>
+</html>

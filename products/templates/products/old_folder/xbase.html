@@ -1,0 +1,453 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}AVG Desk | AVG Polymers{% endblock %}</title>
+
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="AVG Polymers ERP Management System">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg"
+          href="{% static 'products/images/avg_logo.jpeg' %}">
+
+    <link rel="stylesheet" href="{% static 'products/style.css' %}">
+
+    <style>
+        :root {
+            --pm-primary: #2563eb;
+            --pm-primary-hover: #1d4ed8;
+            --pm-dark: #0f172a;
+            --pm-text: #1e293b;
+            --pm-muted: #64748b;
+            --pm-border: #e2e8f0;
+            --pm-background: #f8fafc;
+            --pm-white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--pm-background);
+            color: var(--pm-text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a, button, input, select, textarea {
+            font: inherit;
+        }
+
+        a {
+            transition: color .18s ease, background .18s ease,
+                border-color .18s ease;
+        }
+
+        /* HEADER */
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            width: 100%;
+            min-height: 72px;
+            padding: 12px 28px;
+            background: var(--pm-dark);
+            color: var(--pm-white);
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 3px 12px rgba(15,23,42,.12);
+        }
+
+        /* BRAND LOGO (image-based) */
+
+        .brand-mark {
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 12px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 3px;
+            display: block;
+        }
+
+        .brand-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .brand-title {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 750;
+            letter-spacing: -.3px;
+            line-height: 1.3;
+        }
+
+        .brand-subtitle {
+            margin-top: 3px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+        }
+
+        .topbar-spacer {
+            flex: 1;
+        }
+
+        .environment-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+            padding: 7px 11px;
+            border: 1px solid rgba(251,191,36,.25);
+            border-radius: 20px;
+            background: rgba(245,158,11,.12);
+            color: #fcd34d;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .7px;
+        }
+
+        .environment-pill::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #fbbf24;
+        }
+
+        /* NAVIGATION */
+
+        .app-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-left: 12px;
+        }
+
+        .app-nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .app-nav a:hover,
+        .app-nav a:focus-visible {
+            color: #fff;
+        }
+
+        /* USER SESSION */
+
+        .user-session {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #e2e8f0;
+            font-size: 12px;
+        }
+
+        .user-session form {
+            margin: 0;
+        }
+
+        .logout-button {
+            padding: 7px 11px;
+            border: 1px solid #64748b;
+            border-radius: 7px;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #334155;
+        }
+
+        /* MAIN CONTENT */
+
+        .page-shell {
+            width: 100%;
+            max-width: 1600px;
+            min-height: calc(100vh - 72px);
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        /* DJANGO MESSAGES */
+
+        .messages {
+            display: grid;
+            gap: 10px;
+            margin: 0 0 22px;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border: 1px solid var(--pm-border);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--pm-text);
+            font-size: 13px;
+            font-weight: 550;
+            overflow-wrap: anywhere;
+        }
+
+        .message.success {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .message.error {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .message.warning {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        .message.info {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        /* ACCESSIBILITY */
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid rgba(59,130,246,.45);
+            outline-offset: 2px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .topbar {
+                padding: 12px 16px;
+            }
+
+            .app-nav {
+                order: 5;
+                width: 100%;
+                margin: 5px 0 0;
+                padding-top: 10px;
+                border-top: 1px solid rgba(255,255,255,.12);
+            }
+
+            .page-shell {
+                padding: 18px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                gap: 9px;
+                padding: 10px 12px;
+            }
+
+            .brand-mark {
+                width: 38px;
+                height: 38px;
+            }
+
+            .brand-title {
+                font-size: 14px;
+            }
+
+            .brand-subtitle {
+                font-size: 9px;
+            }
+
+            .environment-pill {
+                padding: 5px 7px;
+                font-size: 8px;
+            }
+
+            .user-session {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .app-nav {
+                gap: 12px;
+            }
+
+            .page-shell {
+                padding: 14px 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- APPLICATION HEADER -->
+
+    <header class="topbar">
+
+        <div class="brand-mark" aria-label="AVG Polymers logo">
+            <img src="{% static 'products/images/avg_logo.jpeg' %}"
+                 alt="AVG Polymers logo"
+                 class="brand-logo">
+        </div>
+
+        <div class="brand-info">
+            <div class="brand-title">AVG Desk</div>
+            <div class="brand-subtitle">AVG Polymers</div>
+        </div>
+
+        <div class="topbar-spacer"></div>
+
+        <span class="environment-pill">DEVELOPMENT</span>
+
+        {% if user.is_authenticated %}
+
+            <!-- MAIN NAVIGATION -->
+
+            <nav class="app-nav" aria-label="Main navigation">
+
+                <a href="{% url 'product_list' %}">
+                    Products
+                </a>
+
+                <a href="{% url 'purchase_management:dashboard' %}">
+                    Purchase
+                </a>
+
+                <!-- <a href="/sales_management/">
+                    Sales
+                </a> -->
+
+                <a href="/sales_management/delivery-orders/">
+                    Sales
+                </a>
+
+            </nav>
+
+            <!-- USER DETAILS -->
+
+            <div class="user-session">
+
+                <span>
+                    {{ user.get_full_name|default:user.username }}
+                </span>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <div class="user-session">
+                <a href="{% url 'login' %}"
+                   style="color:#fff;text-decoration:none;">
+                    Login
+                </a>
+            </div>
+
+        {% endif %}
+
+    </header>
+
+    <!-- MAIN PAGE -->
+
+    <main class="page-shell">
+
+        <!-- DJANGO MESSAGES -->
+
+        {% if messages %}
+
+            <div class="messages" role="status" aria-live="polite">
+
+                {% for message in messages %}
+
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+        <!-- PAGE CONTENT -->
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- APPLICATION JAVASCRIPT -->
+
+    <script src="{% static 'products/app.js' %}" defer></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

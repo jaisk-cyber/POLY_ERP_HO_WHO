@@ -1,0 +1,345 @@
+{% extends "products/base.html" %}
+
+{% block title %}
+    {{ product.name }} | Product Master
+{% endblock %}
+
+{% block content %}
+
+<style>
+.pm-detail { max-width: 1250px; margin: auto; }
+.pm-detail-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
+.pm-detail-header h1 { margin: 0 0 7px; font-size: 25px; }
+.pm-detail-header p { color: #718096; margin: 0; }
+.pm-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pm-detail-card { background: white; border: 1px solid #e2e8f0; border-radius: 9px; padding: 22px; margin-bottom: 20px; }
+.pm-detail-card h2 { font-size: 18px; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid #e8edf2; }
+.pm-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.pm-detail-item { background: #f8fafc; border-radius: 6px; padding: 13px; min-width: 0; }
+.pm-detail-item small { display: block; color: #718096; margin-bottom: 7px; font-size: 12px; }
+.pm-detail-item strong { display: block; color: #26364a; font-size: 14px; overflow-wrap: anywhere; }
+.pm-detail-full { grid-column: 1 / -1; }
+
+.pm-detail-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pm-detail-check { padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; color: #26364a; }
+
+.pm-yes { color: #16834a; font-weight: 700; }
+.pm-no  { color: #8994a3; font-weight: 600; }
+.pm-detail-btn { display: inline-block; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; }
+.pm-edit-btn { background: #1769aa; color: white; }
+.pm-back-btn { background: #e9eef4; color: #26364a; }
+.pm-delete-btn { background: #b83232; color: white; }
+.pm-status { display: inline-block; padding: 5px 10px; border-radius: 20px; background: #e5f5eb; color: #19733d; font-size: 12px; font-weight: 600; }
+.pm-status-inactive { background: #fbe9e9; color: #a52b2b; }
+
+/* ---- Stock settings grid ---- */
+.pm-stock-settings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.pm-stock-setting { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 13px 14px; min-width: 0; }
+.pm-stock-setting small { display: block; margin-bottom: 6px; color: #64748b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.pm-stock-setting strong { display: block; color: #0f172a; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+.pm-stock-setting .unit { margin-left: 4px; color: #64748b; font-size: 11px; font-weight: 600; }
+
+/* ---- Live warehouse stock table ---- */
+.pm-stock-table-wrap { width: 100%; overflow-x: auto; }
+.pm-live-table { width: 100%; border-collapse: collapse; min-width: 1180px; }
+.pm-live-table th,
+.pm-live-table td { padding: 10px 8px; border-bottom: 1px solid #edf2f7; font-size: 12px; vertical-align: middle; }
+.pm-live-table th { background: #f8fafc; color: #526174; font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; text-align: right; }
+.pm-live-table th:first-child,
+.pm-live-table td:first-child { text-align: left; }
+.pm-live-table th:last-child,
+.pm-live-table td:last-child { text-align: center; }
+.pm-live-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pm-live-table td.wh { font-weight: 650; color: #0f172a; white-space: normal; overflow-wrap: anywhere; max-width: 220px; }
+.pm-live-table tbody tr:hover { background: #f8fafc; }
+
+.pm-num-strong { font-weight: 750; color: #0f172a; }
+.pm-num-muted { color: #64748b; }
+.pm-num-qc    { color: #b45309; font-weight: 700; }
+.pm-num-rej   { color: #b91c1c; font-weight: 700; }
+.pm-num-res   { color: #1d4ed8; font-weight: 700; }
+.pm-num-avail { color: #166534; font-weight: 800; font-size: 13px; }
+
+.pm-badge { display: inline-block; padding: 5px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; white-space: nowrap; letter-spacing: .02em; }
+.pm-badge-in    { background: #dcfce7; color: #166534; }
+.pm-badge-low   { background: #fef3c7; color: #92400e; }
+.pm-badge-out   { background: #fee2e2; color: #991b1b; }
+.pm-badge-over  { background: #ede9fe; color: #5b21b6; }
+
+.pm-stock-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding: 11px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 11px; color: #526174; }
+.pm-stock-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pm-stock-legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+.pm-stock-empty { color: #718096; padding: 15px 0; }
+.pm-stock-note { margin-top: 15px; padding: 12px; background: #f0f6fb; border-left: 4px solid #1769aa; border-radius: 5px; color: #526174; font-size: 13px; line-height: 1.5; }
+
+@media(max-width: 1000px) {
+    .pm-stock-settings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media(max-width: 800px) {
+    .pm-detail-grid, .pm-detail-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pm-stock-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width: 550px) {
+    .pm-detail-grid, .pm-detail-checks { grid-template-columns: 1fr; }
+    .pm-stock-settings { grid-template-columns: 1fr; }
+    .pm-detail-header { align-items: flex-start; flex-direction: column; }
+    .pm-detail-card { padding: 15px; }
+}
+</style>
+
+<div class="pm-detail">
+
+    <!-- HEADER -->
+    <div class="pm-detail-header">
+        <div>
+            <h1>{{ product.name }}</h1>
+            <p>
+                Product Code: <strong>{{ product.code }}</strong>
+                &nbsp; | &nbsp;
+                {% if product.status == "Active" %}
+                    <span class="pm-status">Active</span>
+                {% else %}
+                    <span class="pm-status pm-status-inactive">Inactive</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="pm-detail-actions">
+            {% if can_edit_products %}
+                <a href="{% url 'products:product_edit' product.pk %}" class="pm-detail-btn pm-edit-btn">Edit Product</a>
+            {% endif %}
+            <a href="{% url 'products:product_list' %}" class="pm-detail-btn pm-back-btn">Back to List</a>
+        </div>
+    </div>
+
+    <!-- BASIC DETAILS -->
+    <div class="pm-detail-card">
+        <h2>Basic Details</h2>
+        <div class="pm-detail-grid">
+            <div class="pm-detail-item"><small>Product Code</small><strong>{{ product.code }}</strong></div>
+            <div class="pm-detail-item"><small>Material Name</small><strong>{{ product.name }}</strong></div>
+            <div class="pm-detail-item"><small>Material Type</small><strong>{{ product.material_type|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Core Group</small><strong>{{ product.core_group|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Brand</small><strong>{{ product.brand|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Manufacturer</small><strong>{{ product.manufacturer|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Grade</small><strong>{{ product.grade|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Condition</small><strong>{{ product.condition|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Form</small><strong>{{ product.form|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Colour</small><strong>{{ product.colour|default:"—" }}</strong></div>
+            <div class="pm-detail-item pm-detail-full"><small>Description</small><strong>{{ product.desc|default:"—"|linebreaksbr }}</strong></div>
+        </div>
+    </div>
+
+    <!-- TECHNICAL DETAILS -->
+    <div class="pm-detail-card">
+        <h2>Technical Specifications</h2>
+        <div class="pm-detail-grid">
+            <div class="pm-detail-item"><small>MFI</small><strong>{{ product.mfi|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>MFI Condition</small><strong>{{ product.mfi_condition|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Density</small><strong>{{ product.density|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Impact Strength</small><strong>{{ product.impact_strength|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Tensile Strength</small><strong>{{ product.tensile_strength|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Flexural Modulus</small><strong>{{ product.flexural_modulus|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>HDT</small><strong>{{ product.hdt|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Flame Rating</small><strong>{{ product.flame_rating|default:"—" }}</strong></div>
+            <div class="pm-detail-item">
+                <small>Filler Percentage</small>
+                <strong>{% if product.filler_percent != None %}{{ product.filler_percent }}%{% else %}—{% endif %}</strong>
+            </div>
+            <div class="pm-detail-item">
+                <small>Moisture Percentage</small>
+                <strong>{% if product.moisture_percent != None %}{{ product.moisture_percent }}%{% else %}—{% endif %}</strong>
+            </div>
+            <div class="pm-detail-item pm-detail-full"><small>Technical Notes</small><strong>{{ product.technical_notes|default:"—"|linebreaksbr }}</strong></div>
+        </div>
+    </div>
+
+    <!-- DOCUMENT AVAILABILITY -->
+    <div class="pm-detail-card">
+        <h2>Document Availability</h2>
+        <div class="pm-detail-checks">
+            <div class="pm-detail-check">{% if product.has_tds %}<span class="pm-yes">✓ Available</span>{% else %}<span class="pm-no">— Not Available</span>{% endif %} TDS</div>
+            <div class="pm-detail-check">{% if product.has_rohs %}<span class="pm-yes">✓ Available</span>{% else %}<span class="pm-no">— Not Available</span>{% endif %} RoHS</div>
+            <div class="pm-detail-check">{% if product.has_ul %}<span class="pm-yes">✓ Available</span>{% else %}<span class="pm-no">— Not Available</span>{% endif %} UL</div>
+            <div class="pm-detail-check">{% if product.has_reach %}<span class="pm-yes">✓ Available</span>{% else %}<span class="pm-no">— Not Available</span>{% endif %} REACH</div>
+            <div class="pm-detail-check">{% if product.has_nfs %}<span class="pm-yes">✓ Available</span>{% else %}<span class="pm-no">— Not Available</span>{% endif %} NFS</div>
+            <div class="pm-detail-check">{% if product.has_other_docs %}<span class="pm-yes">✓ Available</span>{% else %}<span class="pm-no">— Not Available</span>{% endif %} Other Documents</div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- STOCK DETAILS -->
+    <div class="pm-detail-card">
+        <h2>Product Stock Settings</h2>
+       
+<!--         
+        <div class="pm-stock-settings">
+
+            <div class="pm-stock-setting">
+                <small>Base Unit of Measurement</small>
+                <strong>{{ product.base_uom|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-stock-setting">
+                <small>Default Warehouse</small>
+                <strong>{{ product.get_warehouse_display|default:product.warehouse|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-stock-setting">
+                <small>Opening Stock (Product Record)</small>
+                <strong>{{ product.opening_stock|floatformat:3 }}<span class="unit">{{ product.base_uom }}</span></strong>
+            </div>
+
+            <div class="pm-stock-setting">
+                <small>Minimum Stock</small>
+                <strong>
+                    {% if product.minimum_stock != None %}
+                        {{ product.minimum_stock|floatformat:3 }}<span class="unit">{{ product.base_uom }}</span>
+                    {% else %}—{% endif %}
+                </strong>
+            </div>
+
+            <div class="pm-stock-setting">
+                <small>Reorder Quantity</small>
+                <strong>
+                    {% if product.reorder_quantity != None %}
+                        {{ product.reorder_quantity|floatformat:3 }}<span class="unit">{{ product.base_uom }}</span>
+                    {% else %}—{% endif %}
+                </strong>
+            </div>
+
+            
+            <div class="pm-stock-setting">
+                <small>Batch / Lot Number</small>
+                <strong>{{ product.batch_lot_number|default:"—" }}</strong>
+            </div>
+
+            <div class="pm-stock-setting">
+                <small>Batch Tracking</small>
+                <strong>{{ product.batch_tracking|yesno:"Yes,No" }}</strong>
+            </div>
+
+            <div class="pm-stock-setting">
+                <small>Quality Check Required</small>
+                <strong>{{ product.qc_required|yesno:"Yes,No" }}</strong>
+            </div>
+
+        </div> -->
+
+
+
+
+
+        <div class="pm-stock-note">
+            Live stock is calculated from warehouse stock records and stock movements.
+            The legacy Product <em>Available to Sell</em> field is not used as the live stock balance.
+            Per-warehouse figures (including QC hold, rejected, reserved, min and max levels) are shown below.
+        </div>
+    </div>
+
+    <!-- LIVE WAREHOUSE STOCK -->
+    <div class="pm-detail-card">
+        <h2>Live Warehouse Stock</h2>
+
+        {% if stock_rows %}
+            <div class="pm-stock-table-wrap">
+                <table class="pm-live-table">
+                    <thead>
+                        <tr>
+                            <th>Warehouse</th>
+                            <th>Opening</th>
+                            <th>Received</th>
+                            <th>Issued</th>
+                            <th>Physical Stock</th>
+                            <th>QC Hold</th>
+                            <th>Rejected</th>
+                            <th>Reserved</th>
+                            <th>Available</th>
+                            <th>Min Stock</th>
+                            <th>Max Stock</th>
+                            <th>Reorder Qty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stock in stock_rows %}
+                            <tr>
+                                <td class="wh">{{ stock.get_warehouse_display|default:stock.warehouse }}</td>
+
+                                <td class="num pm-num-muted">{{ stock.opening_stock|floatformat:3 }}</td>
+                                <td class="num pm-num-muted">{{ stock.total_received|floatformat:3 }}</td>
+                                <td class="num pm-num-muted">{{ stock.total_issued|floatformat:3 }}</td>
+
+                                <td class="num pm-num-strong">{{ stock.row_current|floatformat:3 }}</td>
+
+                                <td class="num pm-num-qc">{{ stock.qc_hold_quantity|floatformat:3 }}</td>
+                                <td class="num pm-num-rej">{{ stock.rejected_quantity|floatformat:3 }}</td>
+                                <td class="num pm-num-res">{{ stock.reserved_quantity|floatformat:3 }}</td>
+
+                                <td class="num pm-num-avail">
+                                    {{ stock.row_available|floatformat:3 }}
+                                    <span class="unit">{{ product.base_uom }}</span>
+                                </td>
+
+                                <td class="num">{{ stock.minimum_stock|floatformat:3 }}</td>
+                                <td class="num">
+                                    {% if stock.maximum_stock %}{{ stock.maximum_stock|floatformat:3 }}{% else %}—{% endif %}
+                                </td>
+                                <td class="num">{{ stock.reorder_quantity|floatformat:3 }}</td>
+
+                                <td>
+                                    {% if stock.row_status == "OUT OF STOCK" %}
+                                        <span class="pm-badge pm-badge-out">Out of Stock</span>
+                                    {% elif stock.row_status == "LOW STOCK" %}
+                                        <span class="pm-badge pm-badge-low">Low Stock</span>
+                                    {% elif stock.row_status == "OVERSTOCK" %}
+                                        <span class="pm-badge pm-badge-over">Overstock</span>
+                                    {% else %}
+                                        <span class="pm-badge pm-badge-in">In Stock</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pm-stock-legend">
+                <span><span class="dot" style="background:#166534;"></span> Available = Physical − QC Hold − Rejected − Reserved</span>
+                <span><span class="dot" style="background:#b45309;"></span> QC Hold</span>
+                <span><span class="dot" style="background:#b91c1c;"></span> Rejected</span>
+                <span><span class="dot" style="background:#1d4ed8;"></span> Reserved</span>
+                <span><span class="dot" style="background:#5b21b6;"></span> Overstock = Physical ≥ Max Stock</span>
+            </div>
+        {% else %}
+            <p class="pm-stock-empty">
+                No warehouse stock ledger record is available for the warehouses you can access.
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- SYSTEM INFORMATION -->
+    <div class="pm-detail-card">
+        <h2>System Information</h2>
+        <div class="pm-detail-grid">
+            <div class="pm-detail-item"><small>Created At</small><strong>{{ product.created_at|date:"d M Y, h:i A"|default:"—" }}</strong></div>
+            <div class="pm-detail-item"><small>Last Updated</small><strong>{{ product.updated_at|date:"d M Y, h:i A"|default:"—" }}</strong></div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="pm-detail-actions" style="margin-bottom:30px;">
+        {% if can_edit_products %}
+            <a href="{% url 'products:product_edit' product.pk %}" class="pm-detail-btn pm-edit-btn">Edit Product</a>
+            <a href="{% url 'products:product_delete' product.pk %}" class="pm-detail-btn pm-delete-btn">Delete Product</a>
+        {% endif %}
+        <a href="{% url 'products:product_list' %}" class="pm-detail-btn pm-back-btn">Back to Product List</a>
+    </div>
+
+</div>
+
+{% endblock %}

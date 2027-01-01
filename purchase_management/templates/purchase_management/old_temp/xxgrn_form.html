@@ -1,0 +1,682 @@
+{% extends "products/base.html" %}
+
+{% block title %}{{ page_title|default:"Create GRN" }} | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.grn-page {
+    max-width: 1600px;
+    margin: 25px auto;
+    padding: 0 20px 40px;
+    color: #253247;
+    font-size: 14px;
+}
+.grn-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+.grn-title { margin: 0; font-size: 25px; font-weight: 750; }
+.grn-subtitle { color: #778397; font-size: 13px; margin-top: 6px; }
+.grn-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 17px;
+    border-radius: 7px;
+    border: 1px solid #dce2eb;
+    background: white;
+    color: #334155;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 650;
+}
+.grn-btn:hover { background: #f1f5f9; color: #253247; }
+.grn-btn-primary { background: #174ea6; border-color: #174ea6; color: white; }
+.grn-btn-primary:hover { background: #123e87; color: white; }
+.grn-btn-danger { color: #c03939; border-color: #f0cccc; }
+.grn-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+.grn-card {
+    background: white;
+    border: 1px solid #e4e9f0;
+    border-radius: 11px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+.grn-card-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid #edf0f4;
+    background: #fafbfd;
+}
+.grn-card-header h3 { font-size: 16px; font-weight: 750; margin: 0; }
+.grn-card-body { padding: 22px; }
+
+.grn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 19px;
+}
+.grn-field { min-width: 0; }
+.grn-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #435168;
+}
+.grn-field input:not([type="checkbox"]):not([type="radio"]),
+.grn-field select,
+.grn-field textarea {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #dce2eb;
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 13px;
+    background: #fff;
+    color: #253247;
+    box-sizing: border-box;
+}
+.grn-field textarea { min-height: 85px; resize: vertical; }
+.grn-field input:focus,
+.grn-field select:focus,
+.grn-field textarea:focus {
+    outline: none;
+    border-color: #3977ca;
+    box-shadow: 0 0 0 3px rgba(57,119,202,.10);
+}
+.grn-field input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #174ea6;
+}
+.grn-required { color: #dc4444; }
+.grn-error { color: #c03939; font-size: 12px; margin-top: 5px; }
+.grn-help { font-size: 11px; color: #8792a3; margin-top: 5px; }
+
+.grn-alert {
+    padding: 13px 16px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+.grn-alert-error {
+    background: #fff0f0;
+    border: 1px solid #f3cccc;
+    color: #a52d2d;
+}
+.grn-alert-success {
+    background: #effaf3;
+    border: 1px solid #ccebd5;
+    color: #246b3b;
+}
+
+.grn-table-wrap { width: 100%; overflow-x: auto; }
+.grn-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+}
+.grn-table th {
+    background: #f5f7fa;
+    color: #64748b;
+    padding: 12px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    text-align: left;
+    border-bottom: 1px solid #e5eaf0;
+    white-space: nowrap;
+}
+.grn-table td {
+    padding: 11px 9px;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: top;
+}
+.grn-table input:not([type="checkbox"]):not([type="hidden"]),
+.grn-table select,
+.grn-table textarea {
+    width: 100%;
+    min-width: 85px;
+    min-height: 37px;
+    border: 1px solid #dce2eb;
+    border-radius: 5px;
+    padding: 7px;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+.grn-table textarea { min-height: 37px; }
+.grn-item-row:hover { background: #fafcff; }
+.grn-item-row.grn-deleted { display: none; }
+.grn-item-number { font-weight: 750; color: #64748b; padding-top: 19px !important; }
+
+.grn-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.grn-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.grn-notice { color: #718096; font-size: 12px; }
+.grn-footer { padding: 18px 22px; background: #fafbfd; border-top: 1px solid #edf0f4; }
+.grn-hidden { display: none !important; }
+.grn-empty-row { text-align: center; color: #718096; padding: 25px !important; }
+
+.grn-checklist {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+.grn-check-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    background: #fafbfd;
+    border: 1px solid #e5eaf0;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.grn-check-item label { margin: 0; cursor: pointer; }
+
+@media(max-width: 900px) {
+    .grn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grn-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width: 600px) {
+    .grn-page { padding: 0 11px 25px; }
+    .grn-title { font-size: 21px; }
+    .grn-grid, .grn-checklist { grid-template-columns: 1fr; }
+    .grn-card-body { padding: 15px; }
+    .grn-actions, .grn-actions .grn-btn { width: 100%; }
+}
+</style>
+
+<div class="grn-page">
+
+    <div class="grn-header">
+        <div>
+            <h1 class="grn-title">
+                {{ page_title|default:"Create Goods Receipt Note" }}
+            </h1>
+            <div class="grn-subtitle">
+                Record received materials, quantities, quality status and supplier billing details.
+            </div>
+        </div>
+
+        <a href="{% url 'purchase_management:grn_list' %}" class="grn-btn">
+            ← Back to GRN Register
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="grn-alert {% if message.tags == 'error' %}grn-alert-error{% else %}grn-alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if form.non_field_errors or formset.non_form_errors %}
+        <div class="grn-alert grn-alert-error">
+            <strong>Please correct the following errors:</strong>
+            {{ form.non_field_errors }}
+            {{ formset.non_form_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post" id="grnForm" novalidate>
+        {% csrf_token %}
+
+        <!-- 01. GRN INFORMATION -->
+        <section class="grn-card">
+            <div class="grn-card-header">
+                <h3>01. GRN & Supplier Information</h3>
+            </div>
+
+            <div class="grn-card-body">
+                <div class="grn-grid">
+                    {% for field in form %}
+                        {% if field.is_hidden %}
+                            {{ field }}
+                        {% elif field.name == "new_supplier_name" %}
+                            {# Rendered separately below Supplier #}
+                        {% elif field.name != "invoice_received" and field.name != "eway_bill_received" and field.name != "gr_received" and field.name != "coa_received" and field.name != "billing_option" and field.name != "invoice_number" and field.name != "invoice_date" %}
+                            <div class="grn-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="grn-required">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.name == "supplier" %}
+                                    <div class="grn-help">
+                                        Choose an existing supplier, or pick
+                                        <strong>+ Add New Supplier</strong>
+                                        and type the new name in the field below.
+                                    </div>
+                                {% endif %}
+
+                                {% if field.help_text %}
+                                    <div class="grn-help">{{ field.help_text }}</div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="grn-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    {# New supplier input — hidden by default #}
+                    <div class="grn-field" id="newSupplierField" style="display:none;">
+                        <label for="id_new_supplier_name">
+                            New Supplier Name
+                            <span class="grn-required">*</span>
+                        </label>
+                        {{ form.new_supplier_name }}
+                        <div class="grn-help">
+                            This supplier will be created automatically when you save the GRN.
+                        </div>
+                        {% for error in form.new_supplier_name.errors %}
+                            <div class="grn-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02. DOCUMENT CHECKLIST -->
+        <section class="grn-card">
+            <div class="grn-card-header">
+                <h3>02. Document Checklist</h3>
+            </div>
+
+            <div class="grn-card-body">
+                <div class="grn-checklist">
+                    {% for field in form %}
+                        {% if field.name == "invoice_received" or field.name == "eway_bill_received" or field.name == "gr_received" or field.name == "coa_received" %}
+                            <div class="grn-check-item">
+                                {{ field }}
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {% for error in field.errors %}
+                                    <div class="grn-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- 03. MATERIAL DETAILS -->
+        <section class="grn-card">
+            <div class="grn-card-header">
+                <div class="grn-bottom">
+                    <div>
+                        <h3>03. Material Receipt Details</h3>
+                        <div class="grn-subtitle">
+                            Add products and record received, accepted, rejected and deviation quantities.
+                        </div>
+                    </div>
+
+                    <button type="button" class="grn-btn grn-btn-primary" id="addGrnRow">
+                        + Add Material
+                    </button>
+                </div>
+            </div>
+
+            <div class="grn-card-body">
+
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                    <div class="grn-alert grn-alert-error">
+                        {{ formset.non_form_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="grn-table-wrap">
+                    <table class="grn-table">
+                        <thead>
+                            <tr>
+                                <th style="width:45px;">#</th>
+                                {% for field in formset.empty_form.visible_fields %}
+                                    {% if field.name != "DELETE" %}
+                                        <th>
+                                            {{ field.label }}
+                                            {% if field.field.required %}
+                                                <span class="grn-required">*</span>
+                                            {% endif %}
+                                        </th>
+                                    {% endif %}
+                                {% endfor %}
+                                {% if formset.can_delete %}
+                                    <th>Action</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody id="grnRows">
+                            {% for item_form in formset %}
+                                <tr class="grn-item-row">
+                                    <td class="grn-item-number">{{ forloop.counter }}</td>
+
+                                    {% for hidden in item_form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+
+                                    {% for field in item_form.visible_fields %}
+                                        {% if field.name == "DELETE" %}
+                                            <td class="grn-hidden">
+                                                {{ field }}
+                                            </td>
+                                        {% else %}
+                                            <td>
+                                                {{ field }}
+                                                {% for error in field.errors %}
+                                                    <div class="grn-error">{{ error }}</div>
+                                                {% endfor %}
+                                            </td>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if formset.can_delete %}
+                                        <td>
+                                            <button type="button" class="grn-btn grn-btn-danger remove-grn-row">
+                                                Remove
+                                            </button>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% empty %}
+                                <tr class="grn-empty-placeholder">
+                                    <td colspan="20" class="grn-empty-row">
+                                        No materials added. Click Add Material to add a product.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grn-notice" style="margin-top:14px;">
+                    Important: Accepted Quantity + Rejected Quantity + Deviation Quantity must equal Received Quantity.
+                </div>
+            </div>
+        </section>
+
+        <!-- 04. BILLING INFORMATION -->
+        <section class="grn-card">
+            <div class="grn-card-header">
+                <h3>04. Supplier Billing Information</h3>
+            </div>
+
+            <div class="grn-card-body">
+                <div class="grn-grid">
+                    {% for field in form %}
+                        {% if field.name == "billing_option" or field.name == "invoice_number" or field.name == "invoice_date" %}
+                            <div class="grn-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="grn-required">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <div class="grn-help">{{ field.help_text }}</div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="grn-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- 05. RECEIVING DETAILS -->
+        <section class="grn-card">
+            <div class="grn-card-header">
+                <h3>05. Receiving & Remarks</h3>
+            </div>
+
+            <div class="grn-card-body">
+                <div class="grn-grid">
+                    {% for field in form %}
+                        {% if field.name == "received_by" or field.name == "designation" or field.name == "signature_name" or field.name == "remarks" %}
+                            <div class="grn-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="grn-required">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <div class="grn-help">{{ field.help_text }}</div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="grn-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- SAVE -->
+        <section class="grn-card">
+            <div class="grn-footer">
+                <div class="grn-actions">
+                    <a href="{% url 'purchase_management:grn_list' %}" class="grn-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="grn-btn grn-btn-primary" id="saveGrn">
+                        {% if is_edit %}
+                            Update GRN
+                        {% else %}
+                            Save GRN Draft
+                        {% endif %}
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </form>
+</div>
+
+<!-- EMPTY MATERIAL ROW TEMPLATE -->
+<template id="emptyGrnTemplate">
+    <tr class="grn-item-row">
+        <td class="grn-item-number"></td>
+
+        {% for hidden in formset.empty_form.hidden_fields %}
+            {{ hidden }}
+        {% endfor %}
+
+        {% for field in formset.empty_form.visible_fields %}
+            {% if field.name == "DELETE" %}
+                <td class="grn-hidden">{{ field }}</td>
+            {% else %}
+                <td>{{ field }}</td>
+            {% endif %}
+        {% endfor %}
+
+        {% if formset.can_delete %}
+            <td>
+                <button type="button" class="grn-btn grn-btn-danger remove-grn-row">
+                    Remove
+                </button>
+            </td>
+        {% endif %}
+    </tr>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rowsContainer = document.getElementById("grnRows");
+    const addButton = document.getElementById("addGrnRow");
+    const template = document.getElementById("emptyGrnTemplate");
+    const form = document.getElementById("grnForm");
+
+    const totalForms = document.getElementById(
+        "id_{{ formset.prefix|escapejs }}-TOTAL_FORMS"
+    );
+
+    // ---------- SUPPLIER: SHOW/HIDE NEW SUPPLIER FIELD ----------
+    const supplierSelect = document.getElementById("id_supplier");
+    const newSupplierField = document.getElementById("newSupplierField");
+    const newSupplierInput = document.getElementById("id_new_supplier_name");
+
+    function toggleNewSupplierField() {
+        if (!supplierSelect || !newSupplierField) {
+            return;
+        }
+
+        const isNew = supplierSelect.value === "__new__";
+
+        if (isNew) {
+            newSupplierField.style.display = "";
+            if (newSupplierInput) {
+                newSupplierInput.setAttribute("required", "required");
+            }
+        } else {
+            newSupplierField.style.display = "none";
+            if (newSupplierInput) {
+                newSupplierInput.removeAttribute("required");
+                newSupplierInput.value = "";
+            }
+        }
+    }
+
+    if (supplierSelect) {
+        supplierSelect.addEventListener("change", toggleNewSupplierField);
+        toggleNewSupplierField();
+    }
+
+    // ---------- MATERIAL ROWS ----------
+    if (!rowsContainer || !addButton || !template || !form || !totalForms) {
+        console.error("GRN formset elements are missing.");
+        return;
+    }
+
+    function updateRowNumbers() {
+        const rows = rowsContainer.querySelectorAll(
+            ".grn-item-row:not(.grn-deleted)"
+        );
+
+        rows.forEach(function (row, index) {
+            const cell = row.querySelector(".grn-item-number");
+            if (cell) {
+                cell.textContent = index + 1;
+            }
+        });
+    }
+
+    function addGrnRow() {
+        const placeholder = rowsContainer.querySelector(
+            ".grn-empty-placeholder"
+        );
+
+        if (placeholder) {
+            placeholder.remove();
+        }
+
+        const index = parseInt(totalForms.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+
+        const temp = document.createElement("tbody");
+        temp.innerHTML = html.trim();
+
+        const newRow = temp.firstElementChild;
+
+        if (!newRow) {
+            return;
+        }
+
+        rowsContainer.appendChild(newRow);
+        totalForms.value = index + 1;
+
+        updateRowNumbers();
+
+        const firstField = newRow.querySelector(
+            "select, input:not([type=hidden])"
+        );
+        if (firstField) {
+            firstField.focus();
+        }
+    }
+
+    function removeGrnRow(button) {
+        const row = button.closest(".grn-item-row");
+
+        if (!row) {
+            return;
+        }
+
+        const deleteInput = row.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        if (deleteInput) {
+            deleteInput.checked = true;
+            row.classList.add("grn-deleted");
+        } else {
+            row.remove();
+            totalForms.value = Math.max(
+                0,
+                parseInt(totalForms.value, 10) - 1
+            );
+        }
+
+        updateRowNumbers();
+    }
+
+    addButton.addEventListener("click", addGrnRow);
+
+    rowsContainer.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-grn-row");
+
+        if (button) {
+            removeGrnRow(button);
+        }
+    });
+
+    form.addEventListener("submit", function () {
+        const saveButton = document.getElementById("saveGrn");
+
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving GRN...";
+        }
+    });
+
+    updateRowNumbers();
+});
+</script>
+
+{% endblock %}
+

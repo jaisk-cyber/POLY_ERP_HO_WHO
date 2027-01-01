@@ -1,0 +1,346 @@
+{% extends "products/base.html" %}
+
+{% block title %}{{ page_title|default:"Create Delivery Order" }} | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+.do-page { max-width: 1550px; margin: 25px auto; padding: 0 18px 45px; color: #263445; }
+.do-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 22px; }
+.do-header h2 { margin: 0; font-size: 25px; font-weight: 750; }
+.do-subtitle { color: #718096; font-size: 13px; margin-top: 5px; }
+.do-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 3px 12px rgba(15,23,42,.045); }
+.do-card-header { padding: 16px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.do-card-header h3 { margin: 0; font-size: 16px; font-weight: 750; }
+.do-card-body { padding: 22px; }
+.do-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.do-field { min-width: 0; }
+.do-field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; color: #344256; }
+.do-field input, .do-field select, .do-field textarea { width: 100%; min-height: 40px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px; font-size: 13px; background: #fff; color: #263445; box-sizing: border-box; }
+.do-field textarea { min-height: 85px; resize: vertical; }
+.do-field input:focus, .do-field select:focus, .do-field textarea:focus { border-color: #2563eb; outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.10); }
+.do-error { color: #dc2626; font-size: 12px; margin-top: 5px; }
+.do-help { color: #64748b; font-size: 11px; margin-top: 5px; }
+.do-alert { border-radius: 8px; padding: 13px 16px; margin-bottom: 18px; font-size: 13px; }
+.do-alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.do-alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.do-alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+.do-billing-panel { border: 1px solid #bfdbfe; background: #f8fbff; border-radius: 10px; padding: 18px; }
+.do-billing-panel h4 { margin: 0 0 14px; font-size: 15px; font-weight: 750; }
+.do-billing-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.do-billing-note { font-size: 12px; color: #64748b; margin-top: 12px; }
+.do-table-wrap { width: 100%; overflow-x: auto; }
+.do-table { width: 100%; min-width: 1250px; border-collapse: collapse; }
+.do-table th { background: #f1f5f9; color: #334155; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; padding: 12px 9px; text-align: left; border-bottom: 1px solid #cbd5e1; white-space: nowrap; }
+.do-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+.do-table input, .do-table select { width: 100%; min-width: 90px; min-height: 36px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 7px; font-size: 12px; box-sizing: border-box; }
+.do-table select[name$="-product"] { min-width: 180px; }
+.do-table input[name$="-description"], .do-table input[name$="-remarks"] { min-width: 130px; }
+.do-row-number { font-weight: 750; color: #64748b; text-align: center; padding-top: 18px !important; }
+.do-remove-btn, .do-add-btn { border-radius: 6px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.do-remove-btn { border: 1px solid #fecaca; color: #b91c1c; background: #fff; }
+.do-remove-btn:hover { background: #fef2f2; }
+.do-add-btn { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.do-add-btn:hover { background: #dbeafe; }
+.do-totals { display: flex; justify-content: flex-end; margin-top: 20px; }
+.do-totals-box { width: 100%; max-width: 390px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; background: #f8fafc; }
+.do-total-line { display: flex; justify-content: space-between; gap: 15px; padding: 8px 0; font-size: 13px; }
+.do-total-line strong { font-weight: 750; }
+.do-grand-total { border-top: 1px solid #cbd5e1; margin-top: 8px; padding-top: 14px; font-size: 17px; color: #0f172a; }
+.do-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.do-btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 7px; padding: 11px 19px; font-size: 13px; font-weight: 750; text-decoration: none; cursor: pointer; }
+.do-btn-primary { background: #1d4ed8; color: #fff; }
+.do-btn-primary:hover { background: #1e40af; color: #fff; }
+.do-btn-secondary { background: #e2e8f0; color: #334155; }
+.do-btn-secondary:hover { background: #cbd5e1; color: #1e293b; }
+.do-hidden { display: none !important; }
+.do-billing-detail.is-hidden { display: none !important; }
+.do-empty { text-align: center; color: #64748b; padding: 25px; font-size: 13px; }
+@media(max-width:900px){ .do-grid, .do-billing-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px){
+  .do-page { padding: 0 10px 30px; }
+  .do-grid, .do-billing-fields { grid-template-columns: 1fr; }
+  .do-card-body { padding: 15px; }
+  .do-header h2 { font-size: 21px; }
+  .do-actions { flex-direction: column; }
+  .do-btn { width: 100%; }
+}
+</style>
+
+<div class="do-page">
+
+  <div class="do-header">
+    <div>
+      <h2>{{ page_title|default:"Create Delivery Order" }}</h2>
+      <div class="do-subtitle">AVG Polymers | Sales Management | Delivery Order</div>
+    </div>
+    <a href="{% url 'sales_management:delivery_order_list' %}" class="do-btn do-btn-secondary">
+      Back to Delivery Orders
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="do-alert {% if message.tags == 'error' %}do-alert-error{% elif message.tags == 'success' %}do-alert-success{% else %}do-alert-warning{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if form.non_field_errors %}
+    <div class="do-alert do-alert-error">{{ form.non_field_errors }}</div>
+  {% endif %}
+  {% if formset.non_form_errors %}
+    <div class="do-alert do-alert-error">{{ formset.non_form_errors }}</div>
+  {% endif %}
+
+  <form method="post" action="" id="deliveryOrderForm" novalidate>
+    {% csrf_token %}
+
+    <div class="do-card">
+      <div class="do-card-header"><h3>Delivery Order Billing</h3></div>
+      <div class="do-card-body">
+        <div class="do-billing-panel">
+          <h4>Billing Information</h4>
+          <div class="do-billing-fields">
+            <div class="do-field">
+              <label for="{{ form.billing_option.id_for_label }}">Billing Option *</label>
+              {{ form.billing_option }}
+              {% if form.billing_option.errors %}<div class="do-error">{{ form.billing_option.errors }}</div>{% endif %}
+            </div>
+            <div class="do-field do-billing-detail is-hidden">
+              <label for="{{ form.billing_invoice_number.id_for_label }}">Billing Invoice Number *</label>
+              {{ form.billing_invoice_number }}
+              {% if form.billing_invoice_number.errors %}<div class="do-error">{{ form.billing_invoice_number.errors }}</div>{% endif %}
+            </div>
+            <div class="do-field do-billing-detail is-hidden">
+              <label for="{{ form.billing_invoice_date.id_for_label }}">Billing Invoice Date *</label>
+              {{ form.billing_invoice_date }}
+              {% if form.billing_invoice_date.errors %}<div class="do-error">{{ form.billing_invoice_date.errors }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="do-billing-note">
+            Select BILL to enter invoice details. Select UNBILLED when the complete Delivery Order has not been billed.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="do-card">
+      <div class="do-card-header"><h3>Delivery Order Details</h3></div>
+      <div class="do-card-body">
+        <div class="do-grid">
+          {% for field in form %}
+            {% if field.name != "billing_option" and field.name != "billing_invoice_number" and field.name != "billing_invoice_date" %}
+              <div class="do-field">
+                <label for="{{ field.id_for_label }}">
+                  {{ field.label }}{% if field.field.required %}*{% endif %}
+                </label>
+                {{ field }}
+                {% if field.help_text %}<div class="do-help">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="do-error">{{ field.errors }}</div>{% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="do-card">
+      <div class="do-card-header">
+        <div>
+          <h3>Delivery Order Materials</h3>
+          <div class="do-subtitle">Add all materials included in this Delivery Order.</div>
+        </div>
+        <button type="button" class="do-add-btn" id="addMaterialBtn">+ Add Material</button>
+      </div>
+      <div class="do-card-body">
+        {{ formset.management_form }}
+        {% for hidden in formset.hidden_fields %}{{ hidden }}{% endfor %}
+
+        <div class="do-table-wrap">
+          <table class="do-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Product *</th><th>Description</th><th>Quantity *</th>
+                <th>UOM</th><th>Rate *</th><th>Discount %</th><th>GST %</th>
+                <th>Batch / Lot</th><th>Remarks</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="doItemsBody">
+              {% for item_form in formset %}
+                <tr class="do-item-row">
+                  <td class="do-row-number">{{ forloop.counter }}</td>
+                  {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                  {% for field in item_form.visible_fields %}
+                    {% if field.name != "DELETE" %}
+                      <td>
+                        {{ field }}
+                        {% if field.errors %}<div class="do-error">{{ field.errors }}</div>{% endif %}
+                      </td>
+                    {% endif %}
+                  {% endfor %}
+                  <td>
+                    {% if item_form.DELETE %}<span class="do-hidden">{{ item_form.DELETE }}</span>{% endif %}
+                    <button type="button" class="do-remove-btn remove-material-btn">Remove</button>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="11" class="do-empty">No material rows. Click Add Material.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <template id="emptyFormTemplate">
+          <tr class="do-item-row">
+            <td class="do-row-number"></td>
+            {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in formset.empty_form.visible_fields %}
+              {% if field.name != "DELETE" %}<td>{{ field }}</td>{% endif %}
+            {% endfor %}
+            <td>
+              {% if formset.empty_form.DELETE %}<span class="do-hidden">{{ formset.empty_form.DELETE }}</span>{% endif %}
+              <button type="button" class="do-remove-btn remove-material-btn">Remove</button>
+            </td>
+          </tr>
+        </template>
+
+        <div class="do-totals">
+          <div class="do-totals-box">
+            <div class="do-total-line"><span>Total Quantity</span><strong id="totalQuantity">0.000</strong></div>
+            <div class="do-total-line"><span>Subtotal</span><strong id="subTotal">₹0.00</strong></div>
+            <div class="do-total-line"><span>Total Discount</span><strong id="totalDiscount">₹0.00</strong></div>
+            <div class="do-total-line"><span>Taxable Amount</span><strong id="taxableAmount">₹0.00</strong></div>
+            <div class="do-total-line"><span>Total GST</span><strong id="totalGst">₹0.00</strong></div>
+            <div class="do-total-line do-grand-total"><strong>Grand Total</strong><strong id="grandTotal">₹0.00</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="do-actions">
+      <a href="{% url 'sales_management:delivery_order_list' %}" class="do-btn do-btn-secondary">Cancel</a>
+      <button type="submit" class="do-btn do-btn-primary" id="saveDeliveryOrderBtn">Save Delivery Order</button>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  const form = document.getElementById("deliveryOrderForm");
+
+  const billingOption = document.getElementById("id_billing_option") || (form && form.querySelector('[name="billing_option"]'));
+  const billingNumber = document.getElementById("id_billing_invoice_number") || (form && form.querySelector('[name="billing_invoice_number"]'));
+  const billingDate = document.getElementById("id_billing_invoice_date") || (form && form.querySelector('[name="billing_invoice_date"]'));
+  const billingDetails = document.querySelectorAll(".do-billing-detail");
+
+  function updateBillingFields() {
+    const isBill = !!billingOption && billingOption.value === "BILL";
+    billingDetails.forEach(el => el.classList.toggle("is-hidden", !isBill));
+    if (billingNumber) billingNumber.required = isBill;
+    if (billingDate) billingDate.required = isBill;
+    if (!isBill) {
+      if (billingNumber) billingNumber.value = "";
+      if (billingDate) billingDate.value = "";
+    }
+  }
+  if (billingOption) { billingOption.addEventListener("change", updateBillingFields); updateBillingFields(); }
+
+  const itemsBody = document.getElementById("doItemsBody");
+  const addButton = document.getElementById("addMaterialBtn");
+  const template = document.getElementById("emptyFormTemplate");
+  if (!form || !itemsBody || !addButton || !template) return;
+
+  const totalFormsInput = form.querySelector('input[name$="-TOTAL_FORMS"]');
+  if (!totalFormsInput) { console.error("TOTAL_FORMS not found"); addButton.disabled = true; return; }
+
+  const getRows = () => Array.from(itemsBody.querySelectorAll("tr.do-item-row"));
+  const getDeleteInput = row => row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+  const isDeleted = row => { const i = getDeleteInput(row); return i ? i.checked : false; };
+  const activeRows = () => getRows().filter(r => !isDeleted(r));
+
+  function renumberRows() {
+    let n = 1;
+    getRows().forEach(r => {
+      const c = r.querySelector(".do-row-number");
+      if (c && !isDeleted(r)) c.textContent = n++;
+    });
+  }
+
+  addButton.addEventListener("click", function () {
+    const index = parseInt(totalFormsInput.value, 10) || 0;
+    const html = template.innerHTML.replace(/__prefix__/g, index);
+    const holder = document.createElement("tbody");
+    holder.innerHTML = html.trim();
+    const newRow = holder.querySelector("tr.do-item-row");
+    if (!newRow) return;
+    itemsBody.appendChild(newRow);
+    totalFormsInput.value = index + 1;
+    renumberRows();
+    calculateTotals();
+  });
+
+  itemsBody.addEventListener("click", function (e) {
+    const btn = e.target.closest(".remove-material-btn");
+    if (!btn) return;
+    const row = btn.closest("tr.do-item-row");
+    const del = getDeleteInput(row);
+    if (del) { del.checked = true; row.classList.add("do-hidden"); }
+    else { row.remove(); }
+    renumberRows();
+    calculateTotals();
+  });
+
+  function numberValue(row, suffix) {
+    const f = row.querySelector('[name$="-' + suffix + '"]');
+    if (!f) return 0;
+    const v = parseFloat(f.value);
+    return Number.isFinite(v) ? v : 0;
+  }
+  function money(v) {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v || 0);
+  }
+  function calculateTotals() {
+    let tq = 0, st = 0, td = 0, ta = 0, tg = 0;
+    activeRows().forEach(row => {
+      const q = numberValue(row, "quantity");
+      const r = numberValue(row, "rate");
+      const d = Math.max(0, Math.min(100, numberValue(row, "discount_percent")));
+      const g = Math.max(0, Math.min(100, numberValue(row, "gst_percent")));
+      const gross = q * r;
+      const disc = gross * d / 100;
+      const taxable = Math.max(0, gross - disc);
+      const gst = taxable * g / 100;
+      tq += q; st += gross; td += disc; ta += taxable; tg += gst;
+    });
+    document.getElementById("totalQuantity").textContent = tq.toFixed(3);
+    document.getElementById("subTotal").textContent = money(st);
+    document.getElementById("totalDiscount").textContent = money(td);
+    document.getElementById("taxableAmount").textContent = money(ta);
+    document.getElementById("totalGst").textContent = money(tg);
+    document.getElementById("grandTotal").textContent = money(ta + tg);
+  }
+  itemsBody.addEventListener("input", e => {
+    if (e.target.matches('input[name$="-quantity"], input[name$="-rate"], input[name$="-discount_percent"], input[name$="-gst_percent"]')) calculateTotals();
+  });
+  itemsBody.addEventListener("change", e => {
+    if (e.target.matches('input[name$="-quantity"], input[name$="-rate"], input[name$="-discount_percent"], input[name$="-gst_percent"]')) calculateTotals();
+  });
+  form.addEventListener("submit", function (e) {
+    if (activeRows().length === 0) { e.preventDefault(); alert("Please add at least one material."); return; }
+    if (billingOption && billingOption.value === "BILL") {
+      if (!billingNumber || !billingNumber.value.trim()) { e.preventDefault(); alert("Billing invoice number required."); billingNumber.focus(); return; }
+      if (!billingDate || !billingDate.value) { e.preventDefault(); alert("Billing invoice date required."); billingDate.focus(); return; }
+    }
+    const btn = document.getElementById("saveDeliveryOrderBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Saving Delivery Order..."; }
+  });
+
+  renumberRows();
+  calculateTotals();
+});
+</script>
+
+{% endblock %}

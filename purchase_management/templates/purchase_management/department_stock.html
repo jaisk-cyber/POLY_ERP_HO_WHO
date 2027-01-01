@@ -1,0 +1,39 @@
+{% extends "products/base.html" %}
+{% block title %}Department Stock | AVG Polymers{% endblock %}
+{% block content %}
+<div style="max-width:1500px;margin:25px auto;padding:0 20px;">
+  <h2 style="font-size:22px;font-weight:750;color:#172554;margin-bottom:18px;">
+    Department Stock Ledger
+  </h2>
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;min-width:1100px;">
+      <thead>
+        <tr style="background:#f8fafc;color:#475569;font-size:11px;">
+          <th style="padding:12px 10px;text-align:left;">Product</th>
+          <th style="padding:12px 10px;text-align:left;">Warehouse</th>
+          <th style="padding:12px 10px;text-align:left;">Department</th>
+          <th style="padding:12px 10px;text-align:right;">Received</th>
+          <th style="padding:12px 10px;text-align:right;">QC Hold</th>
+          <th style="padding:12px 10px;text-align:right;">Rejected</th>
+          <th style="padding:12px 10px;text-align:right;">Available</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr style="border-bottom:1px solid #e2e8f0;font-size:13px;">
+          <td style="padding:10px;">{{ row.product.code }} — {{ row.product.name }}</td>
+          <td style="padding:10px;">{{ row.get_warehouse_display|default:row.warehouse }}</td>
+          <td style="padding:10px;">{{ row.department.code }} — {{ row.department.name }}</td>
+          <td style="padding:10px;text-align:right;font-variant-numeric:tabular-nums;">{{ row.received_quantity|floatformat:3 }}</td>
+          <td style="padding:10px;text-align:right;font-variant-numeric:tabular-nums;">{{ row.qc_hold_quantity|floatformat:3 }}</td>
+          <td style="padding:10px;text-align:right;font-variant-numeric:tabular-nums;">{{ row.rejected_quantity|floatformat:3 }}</td>
+          <td style="padding:10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;">{{ row.available_quantity|floatformat:3 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="padding:40px;text-align:center;color:#64748b;">No department stock records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,337 @@
+{% extends "products/base.html" %}
+{% block title %}Purchase Management | AVG Polymers{% endblock %}
+{% block content %}
+
+<style>
+.pm-wrap { max-width: 1400px; margin: 25px auto; padding: 0 18px; }
+.pm-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 24px; }
+.pm-head h1 { margin: 0; font-size: 26px; color: #172554; }
+.pm-muted { color: #64748b; font-size: 13px; margin: 6px 0 0; }
+.pm-actions, .pm-action-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pm-btn { display: inline-block; padding: 10px 16px; border-radius: 7px; text-decoration: none; font-weight: 600; background: #1d4ed8; color: #fff; border: 0; cursor: pointer; font-size: 13px; }
+.pm-btn:hover { background: #1e40af; color: #fff; }
+.pm-btn.secondary { background: #475569; }
+.pm-btn.secondary:hover { background: #334155; }
+.pm-btn.success { background: #15803d; }
+.pm-btn.success:hover { background: #166534; }
+.pm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 25px; }
+.pm-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); }
+.pm-card small { color: #64748b; font-weight: 600; font-size: 13px; }
+.pm-number { font-size: 30px; font-weight: 700; color: #172554; margin-top: 8px; }
+.pm-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.pm-section h2 { font-size: 18px; margin: 0 0 15px; color: #172554; }
+.pm-table-wrap { width: 100%; overflow-x: auto; }
+.pm-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+.pm-table th, .pm-table td { padding: 13px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; vertical-align: middle; }
+.pm-table th { background: #f8fafc; color: #475569; font-weight: 700; white-space: nowrap; }
+.pm-table tbody tr:hover { background: #f8fafc; }
+.pm-link { color: #1d4ed8; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.pm-link:hover { text-decoration: underline; }
+.pm-grn-number { font-weight: 700; color: #1e293b; }
+.pm-status { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.pm-status-pending { background: #fef3c7; color: #92400e; }
+.pm-status-receiving { background: #fef3c7; color: #92400e; }
+.pm-status-completed { background: #dcfce7; color: #166534; }
+.pm-status-cancelled { background: #fee2e2; color: #991b1b; }
+.pm-status-open { background: #dbeafe; color: #1e40af; }
+.pm-status-partial { background: #fef3c7; color: #92400e; }
+.pm-status-draft { background: #f1f5f9; color: #475569; }
+.pm-empty { text-align: center !important; color: #64748b; padding: 30px !important; }
+.pm-message { padding: 12px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; }
+.pm-message.success { background: #dcfce7; color: #166534; }
+.pm-message.error { background: #fee2e2; color: #991b1b; }
+.pm-message.warning { background: #fef3c7; color: #92400e; }
+.pm-message.info, .pm-message.debug { background: #dbeafe; color: #1e40af; }
+.pm-count-note { color: #64748b; font-size: 12px; margin-top: 12px; }
+@media (max-width: 650px) {
+    .pm-wrap { padding: 0 10px; margin-top: 15px; }
+    .pm-head h1 { font-size: 22px; }
+    .pm-card { padding: 15px; }
+    .pm-number { font-size: 25px; }
+    .pm-section { padding: 14px; }
+    .pm-actions { width: 100%; }
+}
+</style>
+
+<div class="pm-wrap">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="pm-message {{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+{% if warehouse_mode %}
+
+    
+
+    <div class="pm-head">
+        <div>
+            <h1>Warehouse — GRN Receiving Dashboard</h1>
+            <p class="pm-muted">Assigned goods receipt notes for your warehouse</p>
+        </div>
+        <div class="pm-actions">
+            <a class="pm-btn secondary" href="{% url 'purchase_management:grn_list' %}">
+                GRN Register
+            </a>
+        </div>
+    </div>
+
+    <div class="pm-grid">
+        <div class="pm-card">
+            <small>Pending</small>
+            <div class="pm-number">{{ pending_count|default:0 }}</div>
+        </div>
+        <div class="pm-card">
+            <small>Completed</small>
+            <div class="pm-number">{{ completed_count|default:0 }}</div>
+        </div>
+    </div>
+
+    <div class="pm-section">
+        <h2>Assigned GRNs</h2>
+        <div class="pm-table-wrap">
+            <table class="pm-table">
+                <thead>
+                    <tr>
+                        <th>GRN Reference</th>
+                        <th>PO Number</th>
+                        <th>Warehouse</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for grn in recent_grns %}
+                    <tr>
+                        <td><span class="pm-grn-number">{{ grn.grn_number }}</span></td>
+                        <td>{{ grn.po_number|default:"—" }}</td>
+                        <td>{{ grn.get_warehouse_display|default:grn.warehouse }}</td>
+                        <td>
+                            {% if grn.status == "COMPLETED" %}
+                                <span class="pm-status pm-status-completed">COMPLETED</span>
+                            {% elif grn.status == "CANCELLED" %}
+                                <span class="pm-status pm-status-cancelled">CANCELLED</span>
+                            {% elif grn.status == "RECEIVING" %}
+                                <span class="pm-status pm-status-receiving">RECEIVING</span>
+                            {% elif grn.status == "PENDING" %}
+                                <span class="pm-status pm-status-pending">PENDING</span>
+                            {% else %}
+                                <span class="pm-status pm-status-draft">
+                                    {{ grn.get_status_display|upper }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if grn.status == "PENDING" or grn.status == "RECEIVING" %}
+                                <a class="pm-link"
+                                   href="{% url 'purchase_management:grn_receive' grn_pk=grn.pk %}">
+                                    {% if grn.status == "RECEIVING" %}Continue{% else %}Receive{% endif %}
+                                </a>
+                            {% elif grn.status == "COMPLETED" %}
+                                <a class="pm-link"
+                                   href="{% url 'purchase_management:grn_print' grn.pk %}"
+                                   target="_blank">
+                                    Confirmation
+                                </a>
+                            {% elif grn.status == "CANCELLED" %}
+                                <span class="pm-muted">Cancelled</span>
+                            {% else %}
+                                <span class="pm-muted">{{ grn.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="pm-empty">
+                            No GRNs assigned to your warehouse yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pm-count-note">
+            Showing {{ recent_grns|length }} assigned GRN{{ recent_grns|length|pluralize }}.
+        </div>
+    </div>
+
+{% else %}
+
+
+    <div class="pm-head">
+        <div>
+            <h1>Purchase Management</h1>
+            <p class="pm-muted">Purchase orders, supplier and goods receipt management</p>
+        </div>
+        <div class="pm-actions">
+            <a class="pm-btn secondary" href="{% url 'purchase_management:po_list' %}">Purchase Orders</a>
+            <a class="pm-btn secondary" href="{% url 'purchase_management:grn_list' %}">GRN Register</a>
+            {% if can_create_po %}
+                <a class="pm-btn success" href="{% url 'purchase_management:po_create' %}">+ Create PO</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="pm-grid">
+        <div class="pm-card">
+            <small>Active Suppliers</small>
+            <div class="pm-number">{{ active_suppliers|default:0 }}</div>
+        </div>
+        <div class="pm-card">
+            <small>Open POs</small>
+            <div class="pm-number">{{ open_pos|default:0 }}</div>
+        </div>
+        <div class="pm-card">
+            <small>Total POs</small>
+            <div class="pm-number">{{ total_pos|default:0 }}</div>
+        </div>
+        <div class="pm-card">
+            <small>Pending GRNs</small>
+            <div class="pm-number">{{ pending_grns|default:0 }}</div>
+        </div>
+        <div class="pm-card">
+            <small>Completed GRNs</small>
+            <div class="pm-number">{{ completed_grns|default:0 }}</div>
+        </div>
+    </div>
+
+    <div class="pm-section">
+        <h2>Recent Purchase Orders (Material In Transit)</h2>
+        <div class="pm-table-wrap">
+            <table class="pm-table">
+                <thead>
+                    <tr>
+                        <th>PO Number</th><th>PO Date</th><th>Supplier</th>
+                        <th>Warehouse</th><th>Expected</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for po in recent_pos %}
+                    <tr>
+                        <td><span class="pm-grn-number">{{ po.po_number }}</span></td>
+                        <td>{{ po.po_date|date:"d-m-Y" }}</td>
+                        <td>
+                            <strong>{{ po.supplier.name|default:"-" }}</strong>
+                            <br>
+                            <small class="pm-muted">{{ po.supplier.supplier_code|default:"-" }}</small>
+                        </td>
+                        <td>{{ po.get_warehouse_display|default:po.warehouse }}</td>
+                        <td>{{ po.expected_delivery_date|date:"d-m-Y"|default:"—" }}</td>
+                        <td>
+                            {% if po.status == "OPEN" %}
+                                <span class="pm-status pm-status-open">OPEN</span>
+                            {% elif po.status == "PARTIAL" %}
+                                <span class="pm-status pm-status-partial">PARTIAL</span>
+                            {% elif po.status == "COMPLETED" %}
+                                <span class="pm-status pm-status-completed">COMPLETED</span>
+                            {% elif po.status == "CANCELLED" %}
+                                <span class="pm-status pm-status-cancelled">CANCELLED</span>
+                            {% else %}
+                                <span class="pm-status pm-status-draft">{{ po.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="pm-link" href="{% url 'purchase_management:po_detail' po.pk %}">View</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="pm-empty">
+                            No purchase orders have been created yet.
+                            <br>
+                            <a class="pm-link" href="{% url 'purchase_management:po_create' %}">
+                                Create your first PO →
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pm-count-note">Showing the latest 10 purchase orders.</div>
+    </div>
+
+    <div class="pm-section">
+        <h2>Recent Goods Receipts</h2>
+        <div class="pm-table-wrap">
+            <table class="pm-table">
+                <thead>
+                    <tr>
+                        <th>GRN Number</th><th>Date</th><th>Supplier</th>
+                        <th>Warehouse</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for grn in recent_grns %}
+                    <tr>
+                        <td><span class="pm-grn-number">{{ grn.grn_number }}</span></td>
+                        <td>{{ grn.grn_date|date:"d-m-Y" }}</td>
+                        <td>
+                            <strong>{{ grn.supplier.name|default:"-" }}</strong>
+                            <br>
+                            <small class="pm-muted">{{ grn.supplier.supplier_code|default:"-" }}</small>
+                        </td>
+                        <td>{{ grn.get_warehouse_display|default:grn.warehouse }}</td>
+                        <td>
+                            {% if grn.status == "COMPLETED" %}
+                                <span class="pm-status pm-status-completed">COMPLETED</span>
+                            {% elif grn.status == "CANCELLED" %}
+                                <span class="pm-status pm-status-cancelled">CANCELLED</span>
+                            {% elif grn.status == "RECEIVING" %}
+                                <span class="pm-status pm-status-receiving">RECEIVING</span>
+                            {% elif grn.status == "PENDING" %}
+                                <span class="pm-status pm-status-pending">PENDING</span>
+                            {% else %}
+                                <span class="pm-status pm-status-draft">
+                                    {{ grn.get_status_display|upper }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="pm-link"
+                               href="{% url 'purchase_management:grn_print' grn.pk %}"
+                               target="_blank">
+                                Print
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="pm-empty">
+                            No goods receipts have been created yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pm-count-note">Showing the latest 10 goods receipts.</div>
+        <p style="margin-top:18px;">
+            <a class="pm-link" href="{% url 'purchase_management:grn_list' %}">
+                View All Goods Receipts →
+            </a>
+        </p>
+    </div>
+
+    <div class="pm-section">
+        <h2>Quick Links</h2>
+        <div class="pm-action-group">
+            {% if can_create_po %}
+                <a class="pm-link" href="{% url 'purchase_management:po_create' %}">
+                    + Create New Purchase Order
+                </a>
+            {% endif %}
+            <a class="pm-link" href="{% url 'purchase_management:po_list' %}">View Purchase Orders</a>
+            <a class="pm-link" href="{% url 'purchase_management:supplier_create' %}">+ Add New Supplier</a>
+            <a class="pm-link" href="{% url 'purchase_management:supplier_list' %}">View Suppliers</a>
+            <a class="pm-link" href="{% url 'purchase_management:grn_list' %}">View GRN Register</a>
+            <a class="pm-link" href="{% url 'purchase_management:material_billing' %}">Billing Register</a>
+            <a class="pm-link" href="{% url 'purchase_management:department_stock' %}">Department Stock</a>
+        </div>
+    </div>
+
+{% endif %}
+
+</div>
+{% endblock %}

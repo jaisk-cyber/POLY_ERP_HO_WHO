@@ -1,0 +1,194 @@
+{% extends "products/base.html" %}
+{% block title %}{{ title }} | AVG Polymers{% endblock %}
+{% block content %}
+
+<style>
+.pf-wrap { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.5rem 6rem; }
+.pf-title { font-weight:700; font-size:1.35rem; color:#1a1d21; margin:0; }
+.pf-sub { font-size:.82rem; color:#6c757d; margin:.15rem 0 0; }
+.pf-panel { background:#fff; border:1px solid #e9ecef; border-radius:.65rem; box-shadow:0 1px 3px rgba(0,0,0,.04); margin-bottom:1.25rem; overflow:hidden; }
+.pf-panel-head { padding:.85rem 1rem; border-bottom:1px solid #eef0f2; background:#fbfcfd; }
+.pf-panel-head h6 { margin:0; font-weight:700; font-size:.92rem; color:#1a1d21; }
+.pf-panel-body { padding:1rem; }
+.pf-field label { display:block; font-size:.75rem; font-weight:600; color:#495057; margin-bottom:.25rem; }
+.pf-field input, .pf-field select, .pf-field textarea { font-size:.875rem; border:1px solid #ced4da; border-radius:.4rem; padding:.5rem .65rem; width:100%; box-sizing:border-box; min-height:40px; }
+.pf-field input:focus, .pf-field select:focus, .pf-field textarea:focus { outline:none; border-color:#0d6efd; box-shadow:0 0 0 3px rgba(13,110,253,.12); }
+.pf-field .field-error { font-size:.72rem; font-weight:600; color:#dc3545; margin-top:.2rem; }
+.pf-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1rem; }
+.pf-tbl { width:100%; border-collapse:collapse; font-size:.85rem; }
+.pf-tbl thead th { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:#6c757d; background:#f4f6f8; padding:.6rem .75rem; white-space:nowrap; border-bottom:2px solid #e4e7ea; text-align:left; }
+.pf-tbl tbody td { padding:.55rem .75rem; vertical-align:middle; border-bottom:1px solid #f1f3f4; }
+.pf-tbl tbody td input, .pf-tbl tbody td select { width:100%; min-height:38px; font-size:.85rem; border:1px solid #ced4da; border-radius:.4rem; padding:.4rem .55rem; box-sizing:border-box; }
+.pf-btn-remove { font-size:.72rem; font-weight:700; padding:.3rem .55rem; border:1px solid #dc3545; color:#dc3545; background:#fff; border-radius:.35rem; cursor:pointer; }
+.pf-btn-remove:hover { background:#dc3545; color:#fff; }
+.pf-add-btn { font-size:.8rem; font-weight:700; padding:.4rem .9rem; border:1px solid #198754; color:#198754; background:#fff; border-radius:.4rem; cursor:pointer; }
+.pf-add-btn:hover { background:#198754; color:#fff; }
+.pf-footer { display:flex; justify-content:flex-end; gap:.6rem; padding:.75rem 1rem; background:#f8f9fa; border-top:1px solid #eef0f2; }
+.pf-btn { display:inline-flex; align-items:center; justify-content:center; padding:.55rem 1.2rem; border:0; border-radius:.45rem; background:#1d4ed8; color:#fff; text-decoration:none; font-size:.85rem; font-weight:700; cursor:pointer; }
+.pf-btn:hover { background:#1e40af; color:#fff; }
+.pf-btn-light { background:#f8f9fa; color:#495057; border:1px solid #dee2e6; }
+.pf-btn-light:hover { background:#e9ecef; color:#212529; }
+.pf-btn-success { background:#15803d; }
+.pf-btn-success:hover { background:#166534; }
+.pf-action-bar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e4e7ea; padding:.75rem 1rem; z-index:1030; box-shadow:0 -4px 14px rgba(0,0,0,.06); }
+.pf-action-inner { max-width:1180px; margin:0 auto; display:flex; justify-content:flex-end; gap:.6rem; }
+@media (max-width:768px) { .pf-grid { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:500px) { .pf-grid { grid-template-columns:1fr; } }
+</style>
+
+<div class="pf-wrap">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="pf-title">{{ title }}</h1>
+            <p class="pf-sub">Head Office — Material In Transit</p>
+        </div>
+        <a href="{% url 'purchase_management:po_list' %}" class="pf-btn pf-btn-light">&larr; Back</a>
+    </div>
+
+    {% if form.non_field_errors or formset.non_form_errors %}
+        <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+            {{ formset.non_form_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate id="poForm">
+        {% csrf_token %}
+
+        <div class="pf-panel">
+            <div class="pf-panel-head"><h6>PO Header</h6></div>
+            <div class="pf-panel-body">
+                <div class="pf-grid">
+                    {% for field in form %}
+                    <div class="pf-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="field-error">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="pf-panel">
+            <div class="pf-panel-head"><h6>Materials</h6></div>
+            {{ formset.management_form }}
+            <div class="table-responsive">
+                <table class="pf-tbl" id="poItemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:20%;">Product</th>
+                            <th style="width:16%;">Grade</th>
+                            <th style="width:12%;">Qty</th>
+                            <th style="width:8%;">UOM</th>
+                            <th style="width:12%;">Price</th>
+                            <th style="width:18%;">Remarks</th>
+                            <th style="width:14%;" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poItemsBody">
+                        {% for fs in formset %}
+                        <tr class="batch-row">
+                            {% for hidden in fs.hidden_fields %}{{ hidden }}{% endfor %}
+                            <td>{{ fs.product }}{% if fs.product.errors %}<div class="field-error">{{ fs.product.errors|striptags }}</div>{% endif %}</td>
+                            <td>{{ fs.grade }}</td>
+                            <td>{{ fs.quantity }}{% if fs.quantity.errors %}<div class="field-error">{{ fs.quantity.errors|striptags }}</div>{% endif %}</td>
+                            <td>{{ fs.uom }}</td>
+                            <td>{{ fs.price }}{% if fs.price.errors %}<div class="field-error">{{ fs.price.errors|striptags }}</div>{% endif %}</td>
+                            <td>{{ fs.remarks }}</td>
+                            <td class="text-center">
+                                {% if fs.instance.pk %}
+                                    <div class="form-check d-inline-block m-0">
+                                        {{ fs.DELETE }}
+                                        <label class="form-check-label small fw-bold text-danger ms-1"
+                                               for="{{ fs.DELETE.id_for_label }}">Delete</label>
+                                    </div>
+                                {% else %}
+                                    <button type="button" class="pf-btn-remove remove-new-row-btn">Remove</button>
+                                    <span class="d-none">{{ fs.DELETE }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <template id="empty_po_row">
+                    <tr class="batch-row">
+                        {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <td>{{ formset.empty_form.product }}</td>
+                        <td>{{ formset.empty_form.grade }}</td>
+                        <td>{{ formset.empty_form.quantity }}</td>
+                        <td>{{ formset.empty_form.uom }}</td>
+                        <td>{{ formset.empty_form.price }}</td>
+                        <td>{{ formset.empty_form.remarks }}</td>
+                        <td class="text-center">
+                            <button type="button" class="pf-btn-remove remove-new-row-btn">Remove</button>
+                            <span class="d-none">{{ formset.empty_form.DELETE }}</span>
+                        </td>
+                    </tr>
+                </template>
+            </div>
+
+            <div class="pf-footer">
+                <button type="button" id="addPoRow" class="pf-add-btn">+ Add Item</button>
+            </div>
+        </div>
+
+        <div class="pf-action-bar">
+            <div class="pf-action-inner">
+                <a href="{% url 'purchase_management:po_list' %}" class="pf-btn pf-btn-light">Cancel</a>
+                <button type="submit" class="pf-btn pf-btn-success shadow-sm" id="poSubmitBtn">
+                    {% if is_edit %}Update PO{% else %}Save PO{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("poItemsBody");
+    const tpl   = document.getElementById("empty_po_row");
+    const total = document.getElementById("id_items-TOTAL_FORMS");
+    const add   = document.getElementById("addPoRow");
+
+    if (!table || !tpl || !total || !add) return;
+
+    add.addEventListener("click", function () {
+        const idx  = parseInt(total.value, 10);
+        const html = tpl.innerHTML.replace(/__prefix__/g, idx);
+        const tmp  = document.createElement("tbody");
+        tmp.innerHTML = html.trim();
+        table.appendChild(tmp.querySelector("tr"));
+        total.value = idx + 1;
+    });
+
+    document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("remove-new-row-btn")) {
+            const row = e.target.closest("tr");
+            if (row) row.remove();
+        }
+    });
+
+    const poForm = document.getElementById("poForm");
+    if (poForm) {
+        poForm.addEventListener("submit", function () {
+            const btn = document.getElementById("poSubmitBtn");
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Saving...";
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+
+

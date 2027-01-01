@@ -1,0 +1,149 @@
+{% extends "products/base.html" %}
+{% block title %}Purchase Orders | AVG Polymers{% endblock %}
+{% block content %}
+
+<style>
+.po-wrap { max-width: 1500px; margin: 25px auto; padding: 0 15px; color: #243247; }
+.po-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+.po-head h1 { margin:0; font-size:24px; color:#172554; font-weight:750; }
+.po-muted { color:#64748b; font-size:13px; margin:5px 0 0; }
+.po-btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border:0; border-radius:7px; background:#1d4ed8; color:#fff; text-decoration:none; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.po-btn:hover { background:#1e40af; color:#fff; }
+.po-btn-secondary { background:#475569; }
+.po-btn-secondary:hover { background:#334155; }
+.po-filter { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:15px; margin-bottom:18px; display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+.po-field { display:flex; flex-direction:column; gap:5px; min-width:170px; flex:1; }
+.po-field label { font-size:11px; font-weight:700; color:#475569; }
+.po-field input, .po-field select { width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; background:#fff; }
+.po-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; }
+.po-scroll { overflow-x:auto; }
+.po-table { width:100%; border-collapse:collapse; min-width:1200px; }
+.po-table th, .po-table td { padding:12px 10px; border-bottom:1px solid #e2e8f0; font-size:12px; text-align:left; vertical-align:middle; }
+.po-table th { background:#f8fafc; color:#475569; font-weight:800; font-size:11px; white-space:nowrap; }
+.po-table tbody tr:hover { background:#f8fafc; }
+.po-num { text-align:right !important; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.po-status { display:inline-block; padding:5px 9px; border-radius:20px; font-size:10px; font-weight:800; white-space:nowrap; }
+.po-st-draft { background:#fef3c7; color:#92400e; }
+.po-st-open { background:#dbeafe; color:#1e40af; }
+.po-st-partial { background:#fef3c7; color:#92400e; }
+.po-st-completed { background:#dcfce7; color:#166534; }
+.po-st-cancelled { background:#fee2e2; color:#991b1b; }
+.po-link { color:#1d4ed8; text-decoration:none; font-weight:700; white-space:nowrap; }
+.po-link:hover { text-decoration:underline; }
+.po-link-billing { color:#0284c7; text-decoration:none; font-weight:700; white-space:nowrap; }
+.po-link-billing:hover { text-decoration:underline; }
+.po-empty { text-align:center !important; padding:45px !important; color:#64748b; }
+.po-msg { padding:12px 15px; border-radius:8px; margin-bottom:15px; font-size:13px; }
+.po-msg-error { background:#fee2e2; color:#991b1b; }
+.po-msg-success { background:#dcfce7; color:#166534; }
+.po-msg-info { background:#dbeafe; color:#1e40af; }
+</style>
+
+<div class="po-wrap">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="po-msg {% if message.tags == 'error' %}po-msg-error{% elif message.tags == 'success' %}po-msg-success{% else %}po-msg-info{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="po-head">
+        <div>
+            <h1>Purchase Orders — Material In Transit</h1>
+            <p class="po-muted">Created by Head Office · Received by Warehouse</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="po-btn" href="{% url 'purchase_management:po_create' %}">+ New PO</a>
+            <a class="po-btn po-btn-secondary" href="{% url 'purchase_management:grn_list' %}">GRN Register</a>
+        </div>
+    </div>
+
+    <form method="get" class="po-filter">
+        <div class="po-field">
+            <label>Search</label>
+            <input type="text" name="q" value="{{ search }}" placeholder="PO no, supplier, product, grade">
+        </div>
+        <div class="po-field">
+            <label>Status</label>
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="OPEN" {% if selected_status == "OPEN" %}selected{% endif %}>Open / In Transit</option>
+                <option value="PARTIAL" {% if selected_status == "PARTIAL" %}selected{% endif %}>Partially Received</option>
+                <option value="COMPLETED" {% if selected_status == "COMPLETED" %}selected{% endif %}>Completed</option>
+                <option value="CANCELLED" {% if selected_status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+        <button type="submit" class="po-btn">Filter</button>
+        <a class="po-btn po-btn-secondary" href="{% url 'purchase_management:po_list' %}">Clear</a>
+    </form>
+
+    <div class="po-card">
+        <div class="po-scroll">
+            <table class="po-table">
+                <thead>
+                    <tr>
+                        <th>PO No</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Warehouse</th>
+                        <th>Expected</th>
+                        <th>Total Qty</th>
+                        <th>Received</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for po in pos %}
+                    <tr>
+                        <td><strong>{{ po.po_number }}</strong></td>
+                        <td>{{ po.po_date|date:"d-m-Y" }}</td>
+                        <td>
+                            <span style="font-weight:700;color:#344054;">{{ po.supplier.name }}</span>
+                            <span style="display:block;color:#64748b;font-size:10px;margin-top:4px;">{{ po.supplier.supplier_code }}</span>
+                        </td>
+                        <td>{{ po.get_warehouse_display }}</td>
+                        <td>{{ po.expected_delivery_date|date:"d-m-Y"|default:"—" }}</td>
+                        <td class="po-num">{{ po.total_quantity|floatformat:3 }}</td>
+                        <td class="po-num">{{ po.total_received_quantity|floatformat:3 }}</td>
+                        <td class="po-num">{{ po.total_pending_quantity|floatformat:3 }}</td>
+                        <td>
+                            {% if po.status == "OPEN" %}
+                                <span class="po-status po-st-open">OPEN</span>
+                            {% elif po.status == "PARTIAL" %}
+                                <span class="po-status po-st-partial">PARTIAL</span>
+                            {% elif po.status == "COMPLETED" %}
+                                <span class="po-status po-st-completed">COMPLETED</span>
+                            {% elif po.status == "CANCELLED" %}
+                                <span class="po-status po-st-cancelled">CANCELLED</span>
+                            {% else %}
+                                <span class="po-status po-st-draft">{{ po.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="po-link" href="{% url 'purchase_management:po_detail' po.pk %}">View</a>
+                            {% if po.status != "COMPLETED" and po.status != "CANCELLED" %}
+                                &nbsp;|&nbsp;
+                                <a class="po-link" href="{% url 'purchase_management:po_edit' po.pk %}">Edit</a>
+                                &nbsp;|&nbsp;
+                                <a class="po-link-billing" href="{% url 'purchase_management:grn_create_from_po' po.pk %}">+ GRN</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="po-empty">
+                            <strong>No purchase orders found.</strong>
+                            <p>Create your first PO to start tracking material in transit.</p>
+                            <a class="po-btn" href="{% url 'purchase_management:po_create' %}">+ New PO</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

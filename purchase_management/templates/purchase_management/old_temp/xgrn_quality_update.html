@@ -1,0 +1,163 @@
+
+
+
+{% extends "products/base.html" %}
+
+{% block title %}GRN Quality Update | AVG Polymers{% endblock %}
+
+{% block content %}
+<style>
+.q-wrap { max-width: 1300px; margin: 25px auto; padding: 0 15px; }
+.q-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.q-head h1 { margin: 0; font-size: 24px; color: #172554; }
+.q-head p { color: #64748b; font-size: 13px; margin: 5px 0 0; }
+.q-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 7px; background: #1d4ed8; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; }
+.q-btn:hover { background: #1e40af; color: #fff; }
+.q-btn-secondary { background: #475569; }
+.q-btn-secondary:hover { background: #334155; }
+.q-btn-success { background: #15803d; }
+.q-btn-success:hover { background: #166534; }
+.q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.q-card h2 { margin: 0 0 15px; font-size: 18px; color: #172554; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+.q-table-scroll { overflow-x: auto; }
+.q-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+.q-table th, .q-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12px; text-align: left; vertical-align: middle; }
+.q-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 11px; white-space: nowrap; }
+.q-table tbody tr:hover { background: #f8fafc; }
+.q-input, .q-select { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; box-sizing: border-box; }
+.q-input:focus, .q-select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+.q-form-inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0; }
+.q-status { display: inline-block; padding: 4px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.q-status-accepted { background: #dcfce7; color: #166534; }
+.q-status-rejected { background: #fee2e2; color: #991b1b; }
+.q-status-deviation { background: #fef3c7; color: #92400e; }
+.q-status-pending { background: #dbeafe; color: #1e40af; }
+.q-empty { text-align: center; padding: 30px; color: #64748b; }
+.q-msg { padding: 12px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; }
+.q-msg-success { background: #dcfce7; color: #166534; }
+.q-msg-error { background: #fee2e2; color: #991b1b; }
+.q-msg-info { background: #dbeafe; color: #1e40af; }
+.q-qty { font-weight: 700; color: #172554; white-space: nowrap; }
+</style>
+
+<div class="q-wrap">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="q-msg {% if message.tags == 'error' %}q-msg-error{% elif message.tags == 'success' %}q-msg-success{% else %}q-msg-info{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="q-head">
+        <div>
+            <h1>Quality Update — {{ grn.grn_number }}</h1>
+            <p>
+                Supplier: <strong>{{ grn.supplier.name }}</strong>
+                &nbsp;•&nbsp;
+                Warehouse: <strong>{{ grn.get_warehouse_display|default:grn.warehouse }}</strong>
+                &nbsp;•&nbsp;
+                Status: <strong>{{ grn.get_status_display }}</strong>
+            </p>
+        </div>
+        <a class="q-btn q-btn-secondary" href="{% url 'purchase_management:grn_list' %}">Back to GRN Register</a>
+    </div>
+
+    <!-- PENDING DEVIATION MATERIALS -->
+    <div class="q-card">
+        <h2>Pending Deviation Materials ({{ quality_items|length }})</h2>
+
+        {% if quality_items %}
+            <div class="q-table-scroll">
+                <table class="q-table">
+                    <thead>
+                        <tr>
+                            <th>Material Code</th>
+                            <th>Material Name</th>
+                            <th>Batch / Lot</th>
+                            <th>Deviation Qty</th>
+                            <th>Quality Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in quality_items %}
+                            <tr>
+                                <td><strong>{{ item.product.code }}</strong></td>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.batch_lot_number|default:"—" }}</td>
+                                <td class="q-qty">{{ item.deviation_quantity|floatformat:3 }}</td>
+                                <td>
+                                    <form method="post" class="q-form-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="item_id" value="{{ item.pk }}">
+                                        <select name="quality_status" class="q-select" style="width:140px;" required>
+                                            <option value="">Select Result</option>
+                                            <option value="ACCEPTED">Accepted</option>
+                                            <option value="REJECTED">Rejected</option>
+                                            <option value="DEVIATION">Deviation</option>
+                                        </select>
+                                        <input type="text" name="quality_remarks" class="q-input" style="width:240px;" placeholder="Remarks (optional)" maxlength="250">
+                                        <button type="submit" class="q-btn q-btn-success">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="q-empty">No pending deviation materials. All quality decisions are complete.</p>
+        {% endif %}
+    </div>
+
+    <!-- COMPLETED DEVIATION MATERIALS -->
+    <div class="q-card">
+        <h2>Completed Quality Decisions ({{ completed_quality_items|length }})</h2>
+
+        {% if completed_quality_items %}
+            <div class="q-table-scroll">
+                <table class="q-table">
+                    <thead>
+                        <tr>
+                            <th>Material Code</th>
+                            <th>Material Name</th>
+                            <th>Batch / Lot</th>
+                            <th>Deviation Qty</th>
+                            <th>Quality Status</th>
+                            <th>Remarks</th>
+                            <th>Updated At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in completed_quality_items %}
+                            <tr>
+                                <td><strong>{{ item.product.code }}</strong></td>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.batch_lot_number|default:"—" }}</td>
+                                <td class="q-qty">{{ item.deviation_quantity|floatformat:3 }}</td>
+                                <td>
+                                    {% if item.quality_status == "ACCEPTED" %}
+                                        <span class="q-status q-status-accepted">Accepted</span>
+                                    {% elif item.quality_status == "REJECTED" %}
+                                        <span class="q-status q-status-rejected">Rejected</span>
+                                    {% elif item.quality_status == "DEVIATION" %}
+                                        <span class="q-status q-status-deviation">Deviation</span>
+                                    {% else %}
+                                        <span class="q-status q-status-pending">{{ item.quality_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.quality_remarks|default:"—" }}</td>
+                                <td>{{ item.quality_updated_at|date:"d-m-Y H:i"|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="q-empty">No completed quality decisions yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

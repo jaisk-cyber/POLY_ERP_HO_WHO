@@ -1,0 +1,286 @@
+
+
+
+
+{% extends "products/base.html" %}
+{% load static %}
+
+{% block title %}Login | AVG Polymers{% endblock %}
+
+{% block content %}
+
+<style>
+/* LOGIN PAGE */
+.login-wrapper {
+    min-height: 82vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 18px;
+    background: #f4f7fb;
+}
+
+/* LOGIN CARD */
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    padding: 38px 35px;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.09);
+    box-sizing: border-box;
+}
+
+/* COMPANY LOGO */
+.login-logo {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.login-logo img {
+    max-width: 230px;
+    max-height: 105px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* HEADING */
+.login-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.login-heading h1 {
+    font-size: 25px;
+    font-weight: 750;
+    color: #172554;
+    margin: 0 0 9px;
+}
+
+.login-heading p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* FORM */
+.login-field {
+    margin-bottom: 20px;
+}
+
+.login-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.login-field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1e293b;
+    background: #ffffff;
+    outline: none;
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+.login-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+/* PASSWORD */
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 75px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* LOGIN BUTTON */
+.login-button {
+    width: 100%;
+    height: 47px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-button:hover {
+    background: #1e40af;
+    box-shadow: 0 5px 15px rgba(29, 78, 216, 0.20);
+}
+
+/* ERROR MESSAGE */
+.login-error {
+    padding: 12px;
+    margin-bottom: 20px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* FOOTER */
+.login-footer {
+    text-align: center;
+    margin-top: 27px;
+    padding-top: 18px;
+    border-top: 1px solid #edf0f5;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.login-footer strong {
+    color: #475569;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 30px 22px;
+    }
+
+    .login-logo img {
+        max-width: 190px;
+    }
+
+    .login-heading h1 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <!-- COMPANY LOGO -->
+        <div class="login-logo">
+            <img
+                src="{% static 'products/images/avg_logo.jpeg' %}"
+                alt="AVG Polymers Logo"
+            >
+        </div>
+
+        <!-- HEADING -->
+        <div class="login-heading">
+            <h1>Welcome Back</h1>
+            <p>Sign in to access AVG Polymers Internal Application</p>
+        </div>
+
+        <!-- ERROR -->
+        {% if form.errors %}
+            <div class="login-error">
+                Invalid username or password.
+                Please check your credentials and try again.
+            </div>
+        {% endif %}
+
+        <!-- LOGIN FORM -->
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="login-field">
+                <label for="{{ form.username.id_for_label }}">
+                    Username
+                </label>
+
+                {{ form.username }}
+            </div>
+
+            <div class="login-field">
+                <label for="{{ form.password.id_for_label }}">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    {{ form.password }}
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        onclick="togglePassword()"
+                        id="passwordToggle"
+                    >
+                        Show
+                    </button>
+
+                </div>
+            </div>
+
+            <input
+                type="hidden"
+                name="next"
+                value="{{ next|default:'' }}"
+            >
+
+            <button type="submit" class="login-button">
+                Sign In
+            </button>
+
+        </form>
+
+        <!-- FOOTER -->
+        <div class="login-footer">
+            <strong>AVG Polymers</strong>
+            <br>
+            Internal Business Management System
+            <br>
+            © 2026 AVG Polymers. All Rights Reserved.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function togglePassword() {
+
+    const passwordInput = document.getElementById("id_password");
+    const toggleButton = document.getElementById("passwordToggle");
+
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        toggleButton.textContent = "Hide";
+    } else {
+        passwordInput.type = "password";
+        toggleButton.textContent = "Show";
+    }
+
+}
+</script>
+
+{% endblock %}

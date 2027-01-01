@@ -1,0 +1,1033 @@
+
+
+
+
+{% extends 'products/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Product{% else %}Add Product{% endif %} | Product Master{% endblock %}
+
+{% block content %}
+
+<style>
+    .pm-form { max-width: 1200px; margin: 0 auto; }
+    .pm-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+    .pm-heading h1 { margin:5px 0 8px; font-size:28px; }
+    .pm-heading p { margin:0; color:#64748b; }
+    .pm-eyebrow { font-size:12px; font-weight:700; letter-spacing:1.4px; color:#64748b; }
+    .pm-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; box-shadow:0 5px 20px rgba(15,23,42,.04); }
+    .pm-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+    .pm-tab { border:1px solid #e2e8f0; border-radius:9px; padding:13px 10px; background:#fff; color:#475569; font-weight:600; cursor:pointer; transition:all .2s; }
+    .pm-tab:hover { border-color:#94a3b8; background:#f1f5f9; }
+    .pm-tab.active { background:#1e3a8a; border-color:#1e3a8a; color:#fff; box-shadow:0 3px 8px rgba(30,58,138,.18); }
+    .pm-content { padding:26px; }
+    .pm-section-title { margin:0 0 6px; font-size:21px; color:#0f172a; }
+    .pm-section-description { margin:0 0 24px; color:#64748b; font-size:14px; }
+    .pm-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .pm-field { min-width:0; }
+    .pm-field.full { grid-column:1/-1; }
+    .pm-field > label { display:block; margin-bottom:7px; color:#334155; font-size:13px; font-weight:650; }
+    .pm-field input:not([type=checkbox]):not([type=radio]),
+    .pm-field select,
+    .pm-field textarea { width:100%; box-sizing:border-box; min-height:42px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a; font:inherit; }
+    .pm-field textarea { min-height:100px; resize:vertical; }
+    .pm-field input:focus, .pm-field select:focus, .pm-field textarea:focus { outline:3px solid rgba(59,130,246,.13); border-color:#3b82f6; }
+    .pm-required { color:#dc2626; }
+    .pm-help { display:block; margin-top:6px; font-size:12px; color:#64748b; }
+    .pm-error { margin-top:6px; color:#b91c1c; font-size:13px; }
+    .pm-errors { padding:13px 16px; margin:18px 0; border:1px solid #fecaca; background:#fef2f2; color:#991b1b; border-radius:8px; }
+    .pm-subtitle { margin:28px 0 8px; font-size:16px; color:#0f172a; }
+    .pm-spec-list, .pm-checkbox-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+    .pm-spec-item { padding:13px 14px; border:1px solid #dbe3ee; border-radius:9px; background:#f8fafc; color:#334155; font-size:13px; font-weight:600; }
+    .pm-check-item { display:flex; align-items:center; gap:10px; min-height:48px; padding:12px; border:1px solid #dbe3ee; border-radius:9px; background:#fff; color:#334155; cursor:pointer; }
+    .pm-check-item:hover { background:#f8fafc; border-color:#94a3b8; }
+    .pm-check-item input { width:17px; height:17px; accent-color:#1e3a8a; flex-shrink:0; }
+    .pm-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:30px; padding-top:20px; border-top:1px solid #e2e8f0; }
+    .pm-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 18px; border:1px solid transparent; border-radius:8px; font-size:14px; font-weight:650; text-decoration:none; cursor:pointer; transition:background .2s, transform .2s; }
+    .pm-btn:hover { transform:translateY(-1px); }
+    .pm-btn-primary { color:#fff; background:#1e3a8a; }
+    .pm-btn-primary:hover { background:#1e40af; }
+    .pm-btn-secondary { color:#334155; background:#fff; border-color:#cbd5e1; }
+    .pm-btn-secondary:hover { background:#f1f5f9; }
+    .pm-required-note { margin-top:18px; color:#64748b; font-size:12px; }
+    .pm-breadcrumbs { margin-bottom:20px; font-size:13px; color:#64748b; }
+    .pm-breadcrumbs a { color:#1e40af; text-decoration:none; }
+    .pm-panel[hidden] { display:none !important; }
+
+    @media(max-width:760px) {
+        .pm-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; }
+        .pm-content { padding:18px; }
+        .pm-grid { grid-template-columns:1fr; }
+        .pm-field.full { grid-column:auto; }
+        .pm-spec-list, .pm-checkbox-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .pm-heading h1 { font-size:24px; }
+    }
+
+    @media(max-width:460px) {
+        .pm-spec-list, .pm-checkbox-grid { grid-template-columns:1fr; }
+        .pm-actions { flex-wrap:wrap; }
+        .pm-actions .pm-btn { flex:1; }
+    }
+</style>
+
+
+
+<div class="pm-form">
+
+    <div class="pm-breadcrumbs">
+        <a href="{% url 'product_list' %}">Product Master</a>
+        <span> / </span>
+        <span>{% if form.instance.pk %}Edit Product{% else %}Add Product{% endif %}</span>
+    </div>
+
+    <div class="pm-heading">
+        <div>
+            <div class="pm-eyebrow">PRODUCT CATALOGUE</div>
+            <h1>{% if form.instance.pk %}Edit Product{% else %}Add Product{% endif %}</h1>
+            <p>Manage product information, technical specifications, documents and stock.</p>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="pm-btn pm-btn-secondary">
+            &larr; Back to List
+        </a>
+    </div>
+
+    {% if form.non_field_errors or form.errors %}
+        <div class="pm-errors" role="alert">
+            <strong>Please correct the errors before saving.</strong>
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="pm-card">
+
+            <!-- TAB NAVIGATION -->
+            <div class="pm-tabs" role="tablist" aria-label="Product details sections">
+                <button type="button" class="pm-tab active" id="pm-tab-basic" data-tab="basic" role="tab" aria-controls="pm-panel-basic" aria-selected="true">01 · Basic Details</button>
+                <button type="button" class="pm-tab" id="pm-tab-technical" data-tab="technical" role="tab" aria-controls="pm-panel-technical" aria-selected="false">02 · Technical</button>
+                <button type="button" class="pm-tab" id="pm-tab-documents" data-tab="documents" role="tab" aria-controls="pm-panel-documents" aria-selected="false">03 · Documents</button>
+                <button type="button" class="pm-tab" id="pm-tab-stock" data-tab="stock" role="tab" aria-controls="pm-panel-stock" aria-selected="false">04 · Stock</button>
+            </div>
+
+            <!-- BASIC DETAILS -->
+            <section class="pm-panel" id="pm-panel-basic" data-panel="basic" role="tabpanel" aria-labelledby="pm-tab-basic">
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Basic Details</h2>
+                    <p class="pm-section-description">Product identification and classification.</p>
+
+                    <div class="pm-grid">
+                        {% for field in form %}
+                            {% if field.name == "code" or field.name == "name" or field.name == "condition" or field.name == "form" or field.name == "desc" or field.name == "brand" or field.name == "manufacturer" or field.name == "grade" or field.name == "core_group" or field.name == "status" or field.name == "colour" %}
+                                <div class="pm-field {% if field.name == 'desc' %}full{% endif %}">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}{% if field.field.required %} <span class="pm-required">*</span>{% endif %}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pm-required-note"><span class="pm-required">*</span> Required fields</div>
+
+                    <div class="pm-actions">
+                        <span></span>
+                        <button type="button" class="pm-btn pm-btn-primary" data-next="technical">Next: Technical Details &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TECHNICAL DETAILS -->
+            <section class="pm-panel" id="pm-panel-technical" data-panel="technical" role="tabpanel" aria-labelledby="pm-tab-technical" hidden>
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Technical Details</h2>
+                    <p class="pm-section-description">Material properties and specification information.</p>
+
+                    <div class="pm-grid">
+                        {% for field in form %}
+                            {% if field.name == "mfi" or field.name == "mfi_condition" or field.name == "density" or field.name == "impact_strength" or field.name == "tensile_strength" or field.name == "flexural_modulus" or field.name == "hdt" or field.name == "flame_rating" or field.name == "filler_percent" or field.name == "moisture_percent" or field.name == "technical_notes" %}
+                                <div class="pm-field {% if field.name == 'technical_notes' %}full{% endif %}">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <h3 class="pm-subtitle">Specification Validation</h3>
+                    <p class="pm-section-description">Reference specifications tracked for this material.</p>
+
+                    <div class="pm-spec-list">
+                        <div class="pm-spec-item">MFI Checked</div>
+                        <div class="pm-spec-item">Density Checked</div>
+                        <div class="pm-spec-item">Impact Strength Checked</div>
+                        <div class="pm-spec-item">Tensile Checked</div>
+                        <div class="pm-spec-item">Flexural Checked</div>
+                        <div class="pm-spec-item">HDT Checked</div>
+                        <div class="pm-spec-item">Flame Rating Checked</div>
+                    </div>
+
+                    <div class="pm-actions">
+                        <button type="button" class="pm-btn pm-btn-secondary" data-prev="basic">&larr; Previous</button>
+                        <button type="button" class="pm-btn pm-btn-primary" data-next="documents">Next: Documents &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOCUMENTS -->
+            <section class="pm-panel" id="pm-panel-documents" data-panel="documents" role="tabpanel" aria-labelledby="pm-tab-documents" hidden>
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Document Availability</h2>
+                    <p class="pm-section-description">Select the documents available for this product.</p>
+
+                    <div class="pm-checkbox-grid">
+                        {% for field in form %}
+                            {% if field.name == "has_tds" or field.name == "has_rohs" or field.name == "has_ul" or field.name == "has_reach" or field.name == "has_nfs" or field.name == "has_other_docs" %}
+                                <div>
+                                    <label class="pm-check-item" for="{{ field.id_for_label }}">
+                                        {{ field }}
+                                        <span>{{ field.label }}</span>
+                                    </label>
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pm-actions">
+                        <button type="button" class="pm-btn pm-btn-secondary" data-prev="technical">&larr; Previous</button>
+                        <button type="button" class="pm-btn pm-btn-primary" data-next="stock">Next: Stock &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STOCK DETAILS -->
+            <section class="pm-panel" id="pm-panel-stock" data-panel="stock" role="tabpanel" aria-labelledby="pm-tab-stock" hidden>
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Stock Details</h2>
+                    <p class="pm-section-description">Warehouse, stock quantities and inventory controls.</p>
+
+                    <div class="pm-grid">
+                        {% for field in form %}
+                            {% if field.name == "base_uom" or field.name == "warehouse" or field.name == "opening_stock" or field.name == "minimum_stock" or field.name == "maximum_stock" or field.name == "reorder_quantity" or field.name == "available_to_sell" or field.name == "batch_lot_number" %}
+                                <div class="pm-field">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}{% if field.field.required %} <span class="pm-required">*</span>{% endif %}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <h3 class="pm-subtitle">Inventory Controls</h3>
+
+                    <div class="pm-checkbox-grid">
+                        {% for field in form %}
+                            {% if field.name == "batch_tracking" or field.name == "qc_required" %}
+                                <div>
+                                    <label class="pm-check-item" for="{{ field.id_for_label }}">
+                                        {{ field }}
+                                        <span>{{ field.label }}</span>
+                                    </label>
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pm-actions">
+                        <button type="button" class="pm-btn pm-btn-secondary" data-prev="documents">&larr; Previous</button>
+                        <button type="submit" class="pm-btn pm-btn-primary">
+                            {% if form.instance.pk %}Save Changes{% else %}Save Product{% endif %} &#10003;
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </form>
+</div>
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+    const panels = Array.from(document.querySelectorAll("[data-panel]"));
+
+    function showTab(name) {
+        tabs.forEach(function (tab) {
+            const active = tab.dataset.tab === name;
+            tab.classList.toggle("active", active);
+            tab.setAttribute("aria-selected", active ? "true" : "false");
+            tab.setAttribute("tabindex", active ? "0" : "-1");
+        });
+
+        panels.forEach(function (panel) {
+            panel.hidden = panel.dataset.panel !== name;
+        });
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            showTab(tab.dataset.tab);
+        });
+    });
+
+    document.querySelectorAll("[data-next]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            showTab(button.dataset.next);
+            document.querySelector(".pm-card").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+
+    document.querySelectorAll("[data-prev]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            showTab(button.dataset.prev);
+            document.querySelector(".pm-card").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+
+    // Open the tab containing a field error after an unsuccessful submission.
+    const firstError = document.querySelector(".pm-error");
+
+    if (firstError) {
+        const panel = firstError.closest("[data-panel]");
+        if (panel) {
+            showTab(panel.dataset.panel);
+        }
+    } else {
+        showTab("basic");
+    }
+});
+</script>
+
+{% endblock %},,,
+from django.db import models
+
+ 
+class Product(models.Model):
+    CONDITION_CHOICES = [
+        ("Virgin", "Virgin"), 
+        ("Reprocessed", "Reprocessed"), 
+        ("Recycled", "Recycled"), 
+        ("Compound", "Compound")
+    ]
+
+    FORM_CHOICES = [
+        ("Pellets / Granules", "Pellets / Granules"), 
+        ("Powder", "Powder"), 
+        ("Regrind", "Regrind"), 
+        ("Liquid", "Liquid"), 
+        ("Sheet", "Sheet"),   
+        ("Other", "Other")
+    ]
+
+
+    STATUS_CHOICES = [
+        ("Active", "Active"), 
+        ("Inactive", "Inactive")
+    ]
+
+
+
+    WAREHOUSE_CHOICES = [
+        ("Bhiwandi Office & Warehouse (Maharashtra)", "Bhiwandi Office & Warehouse (Maharashtra)"),
+        ("Delhi Warehouse", "Delhi Warehouse"),
+        ("Ahmedabad Warehouse (Gujarat)", "Ahmedabad Warehouse (Gujarat)")
+    ]
+
+
+
+    # --- Core Info ---
+    code = models.CharField(max_length=40, unique=True)
+    name = models.CharField(max_length=180)
+    condition = models.CharField(max_length=30, choices=CONDITION_CHOICES, default="Virgin")
+    form = models.CharField(max_length=40, choices=FORM_CHOICES, default="Pellets / Granules")
+    desc = models.TextField(blank=True, default="")
+    brand = models.CharField(max_length=100, blank=True)
+    manufacturer = models.CharField(max_length=120, blank=True)
+    grade = models.CharField(max_length=80, blank=True)
+    core_group = models.CharField(max_length=100, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="Active")
+    colour = models.CharField(max_length=60, blank=True)
+
+
+    # --- Technical Specifications ---
+    mfi = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
+    mfi_condition = models.CharField(max_length=80, blank=True)
+    density = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    impact_strength = models.CharField(max_length=80, blank=True)
+    tensile_strength = models.CharField(max_length=80, blank=True)
+    flexural_modulus = models.CharField(max_length=80, blank=True)
+    hdt = models.CharField(max_length=80, blank=True)
+    flame_rating = models.CharField(max_length=80, blank=True)
+    filler_percent = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    moisture_percent = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    technical_notes = models.TextField(blank=True)
+
+
+    # --- Technical Validation Checks ---
+    has_mfi = models.BooleanField(default=False, verbose_name="MFI Checked")
+    has_density = models.BooleanField(default=False, verbose_name="Density Checked")
+    has_impact = models.BooleanField(default=False, verbose_name="Impact Strength Checked")
+    has_tensile = models.BooleanField(default=False, verbose_name="Tensile Checked")
+    has_flexural = models.BooleanField(default=False, verbose_name="Flexural Checked")
+    has_hdt = models.BooleanField(default=False, verbose_name="HDT Checked")
+    has_flame_rating = models.BooleanField(default=False, verbose_name="Flame Rating Checked")
+
+
+    # # --- Documents Section ---
+    # doc_tds = models.CharField(max_length=255, blank=True, verbose_name="TDS Reference")
+    # doc_rohs = models.CharField(max_length=255, blank=True, verbose_name="RoHS Reference")
+    # doc_ul = models.CharField(max_length=255, blank=True, verbose_name="UL Reference")
+    # doc_reach = models.CharField(max_length=255, blank=True, verbose_name="REACH Reference")
+    # doc_nfs = models.CharField(max_length=255, blank=True, verbose_name="NFS Reference")
+    # doc_others = models.CharField(max_length=255, blank=True, verbose_name="Other Docs Reference")
+
+
+    # --- Document Availability Checkboxes ---
+    has_tds = models.BooleanField(default=False, verbose_name="TDS")
+    has_rohs = models.BooleanField(default=False, verbose_name="RoHS")
+    has_ul = models.BooleanField(default=False, verbose_name="UL")
+    has_reach = models.BooleanField(default=False, verbose_name="REACH")
+    has_nfs = models.BooleanField(default=False, verbose_name="NFS")
+    has_other_docs = models.BooleanField(
+        default=False, verbose_name="Other Documents"
+    )
+
+
+
+    # --- Inventory / Stock Management ---
+    base_uom = models.CharField(max_length=20, default="KG")
+    warehouse = models.CharField(max_length=150, choices=WAREHOUSE_CHOICES, default="Bhiwandi Office & Warehouse (Maharashtra)")
+    opening_stock = models.DecimalField(max_digits=14, decimal_places=3, default=0)
+    minimum_stock = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    maximum_stock = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    reorder_quantity = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    available_to_sell = models.DecimalField(max_digits=14, decimal_places=3, default=0)
+    batch_lot_number = models.CharField(max_length=100, blank=True)
+    batch_tracking = models.BooleanField(default=True)
+    qc_required = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+    class Meta:
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} - {self.name}",,
+,,,,
+
+
+
+{% extends 'products/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Product{% else %}Add Product{% endif %} | Product Master{% endblock %}
+
+{% block content %}
+
+<style>
+    .pm-form { max-width: 1200px; margin: 0 auto; }
+    .pm-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+    .pm-heading h1 { margin:5px 0 8px; font-size:28px; }
+    .pm-heading p { margin:0; color:#64748b; }
+    .pm-eyebrow { font-size:12px; font-weight:700; letter-spacing:1.4px; color:#64748b; }
+    .pm-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; box-shadow:0 5px 20px rgba(15,23,42,.04); }
+    .pm-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+    .pm-tab { border:1px solid #e2e8f0; border-radius:9px; padding:13px 10px; background:#fff; color:#475569; font-weight:600; cursor:pointer; transition:all .2s; }
+    .pm-tab:hover { border-color:#94a3b8; background:#f1f5f9; }
+    .pm-tab.active { background:#1e3a8a; border-color:#1e3a8a; color:#fff; box-shadow:0 3px 8px rgba(30,58,138,.18); }
+    .pm-content { padding:26px; }
+    .pm-section-title { margin:0 0 6px; font-size:21px; color:#0f172a; }
+    .pm-section-description { margin:0 0 24px; color:#64748b; font-size:14px; }
+    .pm-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .pm-field { min-width:0; }
+    .pm-field.full { grid-column:1/-1; }
+    .pm-field > label { display:block; margin-bottom:7px; color:#334155; font-size:13px; font-weight:650; }
+    .pm-field input:not([type=checkbox]):not([type=radio]),
+    .pm-field select,
+    .pm-field textarea { width:100%; box-sizing:border-box; min-height:42px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a; font:inherit; }
+    .pm-field textarea { min-height:100px; resize:vertical; }
+    .pm-field input:focus, .pm-field select:focus, .pm-field textarea:focus { outline:3px solid rgba(59,130,246,.13); border-color:#3b82f6; }
+    .pm-required { color:#dc2626; }
+    .pm-help { display:block; margin-top:6px; font-size:12px; color:#64748b; }
+    .pm-error { margin-top:6px; color:#b91c1c; font-size:13px; }
+    .pm-errors { padding:13px 16px; margin:18px 0; border:1px solid #fecaca; background:#fef2f2; color:#991b1b; border-radius:8px; }
+    .pm-subtitle { margin:28px 0 8px; font-size:16px; color:#0f172a; }
+    .pm-spec-list, .pm-checkbox-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+    .pm-spec-item { padding:13px 14px; border:1px solid #dbe3ee; border-radius:9px; background:#f8fafc; color:#334155; font-size:13px; font-weight:600; }
+    .pm-check-item { display:flex; align-items:center; gap:10px; min-height:48px; padding:12px; border:1px solid #dbe3ee; border-radius:9px; background:#fff; color:#334155; cursor:pointer; }
+    .pm-check-item:hover { background:#f8fafc; border-color:#94a3b8; }
+    .pm-check-item input { width:17px; height:17px; accent-color:#1e3a8a; flex-shrink:0; }
+    .pm-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:30px; padding-top:20px; border-top:1px solid #e2e8f0; }
+    .pm-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 18px; border:1px solid transparent; border-radius:8px; font-size:14px; font-weight:650; text-decoration:none; cursor:pointer; transition:background .2s, transform .2s; }
+    .pm-btn:hover { transform:translateY(-1px); }
+    .pm-btn-primary { color:#fff; background:#1e3a8a; }
+    .pm-btn-primary:hover { background:#1e40af; }
+    .pm-btn-secondary { color:#334155; background:#fff; border-color:#cbd5e1; }
+    .pm-btn-secondary:hover { background:#f1f5f9; }
+    .pm-required-note { margin-top:18px; color:#64748b; font-size:12px; }
+    .pm-breadcrumbs { margin-bottom:20px; font-size:13px; color:#64748b; }
+    .pm-breadcrumbs a { color:#1e40af; text-decoration:none; }
+    .pm-panel[hidden] { display:none !important; }
+
+    @media(max-width:760px) {
+        .pm-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; }
+        .pm-content { padding:18px; }
+        .pm-grid { grid-template-columns:1fr; }
+        .pm-field.full { grid-column:auto; }
+        .pm-spec-list, .pm-checkbox-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .pm-heading h1 { font-size:24px; }
+    }
+
+    @media(max-width:460px) {
+        .pm-spec-list, .pm-checkbox-grid { grid-template-columns:1fr; }
+        .pm-actions { flex-wrap:wrap; }
+        .pm-actions .pm-btn { flex:1; }
+    }
+</style>
+
+
+
+<div class="pm-form">
+
+    <div class="pm-breadcrumbs">
+        <a href="{% url 'product_list' %}">Product Master</a>
+        <span> / </span>
+        <span>{% if form.instance.pk %}Edit Product{% else %}Add Product{% endif %}</span>
+    </div>
+
+    <div class="pm-heading">
+        <div>
+            <div class="pm-eyebrow">PRODUCT CATALOGUE</div>
+            <h1>{% if form.instance.pk %}Edit Product{% else %}Add Product{% endif %}</h1>
+            <p>Manage product information, technical specifications, documents and stock.</p>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="pm-btn pm-btn-secondary">
+            &larr; Back to List
+        </a>
+    </div>
+
+    {% if form.non_field_errors or form.errors %}
+        <div class="pm-errors" role="alert">
+            <strong>Please correct the errors before saving.</strong>
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="pm-card">
+
+            <!-- TAB NAVIGATION -->
+            <div class="pm-tabs" role="tablist" aria-label="Product details sections">
+                <button type="button" class="pm-tab active" id="pm-tab-basic" data-tab="basic" role="tab" aria-controls="pm-panel-basic" aria-selected="true">01 · Basic Details</button>
+                <button type="button" class="pm-tab" id="pm-tab-technical" data-tab="technical" role="tab" aria-controls="pm-panel-technical" aria-selected="false">02 · Technical</button>
+                <button type="button" class="pm-tab" id="pm-tab-documents" data-tab="documents" role="tab" aria-controls="pm-panel-documents" aria-selected="false">03 · Documents</button>
+                <button type="button" class="pm-tab" id="pm-tab-stock" data-tab="stock" role="tab" aria-controls="pm-panel-stock" aria-selected="false">04 · Stock</button>
+            </div>
+
+            <!-- BASIC DETAILS -->
+            <section class="pm-panel" id="pm-panel-basic" data-panel="basic" role="tabpanel" aria-labelledby="pm-tab-basic">
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Basic Details</h2>
+                    <p class="pm-section-description">Product identification and classification.</p>
+
+                    <div class="pm-grid">
+                        {% for field in form %}
+                            {% if field.name == "code" or field.name == "name" or field.name == "condition" or field.name == "form" or field.name == "desc" or field.name == "brand" or field.name == "manufacturer" or field.name == "grade" or field.name == "core_group" or field.name == "status" or field.name == "colour" %}
+                                <div class="pm-field {% if field.name == 'desc' %}full{% endif %}">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}{% if field.field.required %} <span class="pm-required">*</span>{% endif %}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pm-required-note"><span class="pm-required">*</span> Required fields</div>
+
+                    <div class="pm-actions">
+                        <span></span>
+                        <button type="button" class="pm-btn pm-btn-primary" data-next="technical">Next: Technical Details &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TECHNICAL DETAILS -->
+            <section class="pm-panel" id="pm-panel-technical" data-panel="technical" role="tabpanel" aria-labelledby="pm-tab-technical" hidden>
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Technical Details</h2>
+                    <p class="pm-section-description">Material properties and specification information.</p>
+
+                    <div class="pm-grid">
+                        {% for field in form %}
+                            {% if field.name == "mfi" or field.name == "mfi_condition" or field.name == "density" or field.name == "impact_strength" or field.name == "tensile_strength" or field.name == "flexural_modulus" or field.name == "hdt" or field.name == "flame_rating" or field.name == "filler_percent" or field.name == "moisture_percent" or field.name == "technical_notes" %}
+                                <div class="pm-field {% if field.name == 'technical_notes' %}full{% endif %}">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <h3 class="pm-subtitle">Specification Validation</h3>
+                    <p class="pm-section-description">Reference specifications tracked for this material.</p>
+
+                    <div class="pm-spec-list">
+                        <div class="pm-spec-item">MFI Checked</div>
+                        <div class="pm-spec-item">Density Checked</div>
+                        <div class="pm-spec-item">Impact Strength Checked</div>
+                        <div class="pm-spec-item">Tensile Checked</div>
+                        <div class="pm-spec-item">Flexural Checked</div>
+                        <div class="pm-spec-item">HDT Checked</div>
+                        <div class="pm-spec-item">Flame Rating Checked</div>
+                    </div>
+
+                    <div class="pm-actions">
+                        <button type="button" class="pm-btn pm-btn-secondary" data-prev="basic">&larr; Previous</button>
+                        <button type="button" class="pm-btn pm-btn-primary" data-next="documents">Next: Documents &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOCUMENTS -->
+            <section class="pm-panel" id="pm-panel-documents" data-panel="documents" role="tabpanel" aria-labelledby="pm-tab-documents" hidden>
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Document Availability</h2>
+                    <p class="pm-section-description">Select the documents available for this product.</p>
+
+                    <div class="pm-checkbox-grid">
+                        {% for field in form %}
+                            {% if field.name == "has_tds" or field.name == "has_rohs" or field.name == "has_ul" or field.name == "has_reach" or field.name == "has_nfs" or field.name == "has_other_docs" %}
+                                <div>
+                                    <label class="pm-check-item" for="{{ field.id_for_label }}">
+                                        {{ field }}
+                                        <span>{{ field.label }}</span>
+                                    </label>
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pm-actions">
+                        <button type="button" class="pm-btn pm-btn-secondary" data-prev="technical">&larr; Previous</button>
+                        <button type="button" class="pm-btn pm-btn-primary" data-next="stock">Next: Stock &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STOCK DETAILS -->
+            <section class="pm-panel" id="pm-panel-stock" data-panel="stock" role="tabpanel" aria-labelledby="pm-tab-stock" hidden>
+                <div class="pm-content">
+                    <h2 class="pm-section-title">Stock Details</h2>
+                    <p class="pm-section-description">Warehouse, stock quantities and inventory controls.</p>
+
+                    <div class="pm-grid">
+                        {% for field in form %}
+                            {% if field.name == "base_uom" or field.name == "warehouse" or field.name == "opening_stock" or field.name == "minimum_stock" or field.name == "maximum_stock" or field.name == "reorder_quantity" or field.name == "available_to_sell" or field.name == "batch_lot_number" %}
+                                <div class="pm-field">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}{% if field.field.required %} <span class="pm-required">*</span>{% endif %}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="pm-help">{{ field.help_text }}</small>{% endif %}
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <h3 class="pm-subtitle">Inventory Controls</h3>
+
+                    <div class="pm-checkbox-grid">
+                        {% for field in form %}
+                            {% if field.name == "batch_tracking" or field.name == "qc_required" %}
+                                <div>
+                                    <label class="pm-check-item" for="{{ field.id_for_label }}">
+                                        {{ field }}
+                                        <span>{{ field.label }}</span>
+                                    </label>
+                                    {% for error in field.errors %}<div class="pm-error" role="alert">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pm-actions">
+                        <button type="button" class="pm-btn pm-btn-secondary" data-prev="documents">&larr; Previous</button>
+                        <button type="submit" class="pm-btn pm-btn-primary">
+                            {% if form.instance.pk %}Save Changes{% else %}Save Product{% endif %} &#10003;
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </form>
+</div>
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+    const panels = Array.from(document.querySelectorAll("[data-panel]"));
+
+    function showTab(name) {
+        tabs.forEach(function (tab) {
+            const active = tab.dataset.tab === name;
+            tab.classList.toggle("active", active);
+            tab.setAttribute("aria-selected", active ? "true" : "false");
+            tab.setAttribute("tabindex", active ? "0" : "-1");
+        });
+
+        panels.forEach(function (panel) {
+            panel.hidden = panel.dataset.panel !== name;
+        });
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            showTab(tab.dataset.tab);
+        });
+    });
+
+    document.querySelectorAll("[data-next]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            showTab(button.dataset.next);
+            document.querySelector(".pm-card").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+
+    document.querySelectorAll("[data-prev]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            showTab(button.dataset.prev);
+            document.querySelector(".pm-card").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+
+    // Open the tab containing a field error after an unsuccessful submission.
+    const firstError = document.querySelector(".pm-error");
+
+    if (firstError) {
+        const panel = firstError.closest("[data-panel]");
+        if (panel) {
+            showTab(panel.dataset.panel);
+        }
+    } else {
+        showTab("basic");
+    }
+});
+</script>
+
+{% endblock %}
+
+{% extends 'products/base.html' %}
+
+{% block title %}{{ product.name }} | Product Master{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumbs">
+    <a href="{% url 'product_list' %}">Product Master</a>
+    <span>/</span>
+
+    <span>Product Details</span>
+    
+</div>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PRODUCT CATALOGUE</div>
+        <h1>{{ product.name }}</h1>
+        <p>Product code: {{ product.code }}</p>
+    </div>
+
+    <div class="detail-actions">
+        <a class="btn btn-secondary" href="{% url 'product_list' %}">
+            &larr; Back to List
+        </a>
+
+        {% if product.pk %}
+        <a class="btn btn-primary" href="{% url 'product_edit' product.pk %}">
+            Edit Product
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- BASIC DETAILS -->
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Basic Details</h2>
+            <p>Product identification and classification</p>
+        </div>
+
+        <span class="status status-{{ product.status|lower }}">
+            {{ product.get_status_display|default:product.status|default:"—" }}
+        </span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr>
+                    <th>Product Code</th>
+                    <td>{{ product.code|default:"—" }}</td>
+                    <th>Product Name</th>
+                    <td>{{ product.name|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Core Group</th>
+                    <td>{{ product.core_group|default:"—" }}</td>
+                    <th>Grade</th>
+                    <td>{{ product.grade|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Brand</th>
+                    <td>{{ product.brand|default:"—" }}</td>
+                    <th>Manufacturer</th>
+                    <td>{{ product.manufacturer|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Condition</th>
+                    <td>{{ product.get_condition_display|default:product.condition|default:"—" }}</td>
+                    <th>Material Form</th>
+                    <td>{{ product.get_form_display|default:product.form|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Colour</th>
+                    <td>{{ product.colour|default:"—" }}</td>
+                    <th>Status</th>
+                    <td>{{ product.get_status_display|default:product.status|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Description</th>
+                    <td colspan="3">{{ product.desc|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- TECHNICAL DETAILS -->
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Technical Details</h2>
+            <p>Material specifications</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr>
+                    <th>MFI</th>
+                    <td>{{ product.mfi|default_if_none:"—" }}</td>
+                    <th>MFI Condition</th>
+                    <td>{{ product.mfi_condition|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Density</th>
+                    <td>{{ product.density|default_if_none:"—" }}</td>
+                    <th>Impact Strength</th>
+                    <td>{{ product.impact_strength|default_if_none:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Tensile Strength</th>
+                    <td>{{ product.tensile_strength|default_if_none:"—" }}</td>
+                    <th>Flexural Modulus</th>
+                    <td>{{ product.flexural_modulus|default_if_none:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>HDT</th>
+                    <td>{{ product.hdt|default_if_none:"—" }}</td>
+                    <th>Flame Rating</th>
+                    <td>{{ product.flame_rating|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Filler (%)</th>
+                    <td>{{ product.filler_percent|default_if_none:"—" }}</td>
+                    <th>Moisture (%)</th>
+                    <td>{{ product.moisture_percent|default_if_none:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Technical Notes</th>
+                    <td colspan="3">{{ product.technical_notes|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- DOCUMENTS -->
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Documents</h2>
+            <p>Document selection status</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr>
+                    <th>TDS</th>
+                    <td>
+                        {% if product.has_tds %}
+                            <span class="document-selected">☑ Selected</span>
+                        {% else %}
+                            <span class="document-not-selected">☐ Not selected</span>
+                        {% endif %}
+                    </td>
+                    <th>RoHS</th>
+                    <td>
+                        {% if product.has_rohs %}
+                            <span class="document-selected">☑ Selected</span>
+                        {% else %}
+                            <span class="document-not-selected">☐ Not selected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>UL</th>
+                    <td>
+                        {% if product.has_ul %}
+                            <span class="document-selected">☑ Selected</span>
+                        {% else %}
+                            <span class="document-not-selected">☐ Not selected</span>
+                        {% endif %}
+                    </td>
+                    <th>REACH</th>
+                    <td>
+                        {% if product.has_reach %}
+                            <span class="document-selected">☑ Selected</span>
+                        {% else %}
+                            <span class="document-not-selected">☐ Not selected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>NFS</th>
+                    <td>
+                        {% if product.has_nfs %}
+                            <span class="document-selected">☑ Selected</span>
+                        {% else %}
+                            <span class="document-not-selected">☐ Not selected</span>
+                        {% endif %}
+                    </td>
+                    <th>Other Documents</th>
+                    <td>
+                        {% if product.has_other_docs %}
+                            <span class="document-selected">☑ Selected</span>
+                        {% else %}
+                            <span class="document-not-selected">☐ Not selected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- STOCK DETAILS -->
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Stock Details</h2>
+            <p>Warehouse and inventory information</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr>
+                    <th>Base Unit</th>
+                    <td>{{ product.base_uom|default:"—" }}</td>
+                    <th>Warehouse</th>
+                    <td>{{ product.get_warehouse_display|default:product.warehouse|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Opening Stock</th>
+                    <td>{{ product.opening_stock|default_if_none:"—" }}</td>
+                    <th>Available to Sell</th>
+                    <td>{{ product.available_to_sell|default_if_none:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Minimum Stock</th>
+                    <td>{{ product.minimum_stock|default_if_none:"—" }}</td>
+                    <th>Maximum Stock</th>
+                    <td>{{ product.maximum_stock|default_if_none:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Reorder Quantity</th>
+                    <td>{{ product.reorder_quantity|default_if_none:"—" }}</td>
+                    <th>Batch / Lot Number</th>
+                    <td>{{ product.batch_lot_number|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>Batch Tracking</th>
+                    <td>
+                        {% if product.batch_tracking %}Yes{% else %}No{% endif %}
+                    </td>
+                    <th>QC Required</th>
+                    <td>
+                        {% if product.qc_required %}Yes{% else %}No{% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Created</th>
+                    <td>{{ product.created_at|date:"d M Y, H:i"|default:"—" }}</td>
+                    <th>Last Updated</th>
+                    <td>{{ product.updated_at|date:"d M Y, H:i"|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}
+,,, formuala   and   those column commited stocks ,,       ,,,,,

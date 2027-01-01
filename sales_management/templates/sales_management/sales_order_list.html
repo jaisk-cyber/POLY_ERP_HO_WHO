@@ -1,0 +1,673 @@
+{% extends "products/base.html" %}
+{% load humanize %}
+
+{% block title %}Sales Orders | AVG Polymers{% endblock %}
+
+{% block content %}
+<style>
+    .so-page {
+        padding: 20px;
+        color: #243247;
+        font-size: 14px;
+    }
+
+    .so-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .so-header h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    .so-subtitle {
+        color: #718096;
+        margin-top: 5px;
+    }
+
+    .so-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .so-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 15px;
+        border-radius: 5px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .so-btn-primary {
+        background: #174ea6;
+        color: #fff;
+    }
+
+    .so-btn-primary:hover {
+        background: #103c82;
+        color: #fff;
+    }
+
+    .so-btn-print {
+        background: #fff;
+        color: #243247;
+        border-color: #cbd5e0;
+    }
+
+    .so-btn-print:hover {
+        background: #edf2f7;
+    }
+
+    .so-filter-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 15px;
+        margin-bottom: 18px;
+    }
+
+    .so-filter-form {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+    }
+
+    .so-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 180px;
+    }
+
+    .so-field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #526174;
+    }
+
+    .so-field input,
+    .so-field select {
+        height: 38px;
+        padding: 7px 10px;
+        border: 1px solid #cbd5e0;
+        border-radius: 5px;
+        background: #fff;
+        color: #243247;
+        min-width: 180px;
+    }
+
+    .so-summary {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .so-summary-card {
+        flex: 1;
+        min-width: 150px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 13px 15px;
+    }
+
+    .so-summary-label {
+        color: #718096;
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .so-summary-value {
+        color: #172b4d;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .so-table-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+    .so-table-heading {
+        padding: 14px 16px;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 700;
+        color: #243247;
+    }
+
+    .so-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .so-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+    }
+
+    .so-table th {
+        background: #f1f5f9;
+        color: #475569;
+        text-align: left;
+        padding: 12px 10px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+        border-bottom: 1px solid #dce3ec;
+        white-space: nowrap;
+    }
+
+    .so-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #edf0f4;
+        vertical-align: middle;
+        color: #334155;
+    }
+
+    .so-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .so-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .so-number {
+        color: #174ea6;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .so-number:hover {
+        text-decoration: underline;
+    }
+
+    .so-customer {
+        font-weight: 600;
+        color: #243247;
+    }
+
+    .so-muted {
+        color: #718096;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .so-number-cell,
+    .so-money {
+        text-align: right !important;
+        white-space: nowrap;
+    }
+
+    .so-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        background: #edf2f7;
+        color: #475569;
+    }
+
+    .so-status-draft {
+        background: #edf2f7;
+        color: #475569;
+    }
+
+    .so-status-pending {
+        background: #fff4d6;
+        color: #946200;
+    }
+
+    .so-status-approved {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .so-status-partial {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .so-status-delivered {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .so-status-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .so-view-link {
+        color: #174ea6;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .so-view-link:hover {
+        text-decoration: underline;
+    }
+
+    .so-empty {
+        padding: 35px 15px !important;
+        text-align: center;
+        color: #718096 !important;
+    }
+
+    .so-footer {
+        padding: 12px 15px;
+        color: #718096;
+        font-size: 12px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 700px) {
+        .so-page {
+            padding: 10px;
+        }
+
+        .so-header {
+            align-items: flex-start;
+        }
+
+        .so-actions {
+            width: 100%;
+        }
+
+        .so-actions .so-btn {
+            flex: 1;
+        }
+
+        .so-field,
+        .so-field input,
+        .so-field select {
+            width: 100%;
+        }
+    }
+
+    /* PRINT REGISTER - A4 LANDSCAPE */
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    @media print {
+        body {
+            background: #fff !important;
+            color: #000 !important;
+            font-size: 9px !important;
+        }
+
+        .so-page {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .so-no-print,
+        nav,
+        header,
+        footer,
+        .sidebar,
+        .navbar,
+        .breadcrumb {
+            display: none !important;
+        }
+
+        .so-print-header {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .so-print-header h1 {
+            font-size: 18px;
+            margin: 0 0 4px;
+            color: #000;
+        }
+
+        .so-print-header p {
+            margin: 2px 0;
+            font-size: 9px;
+        }
+
+        .so-table-card {
+            border: 0 !important;
+            overflow: visible !important;
+        }
+
+        .so-table-heading {
+            padding: 7px 0;
+            border-bottom: 1px solid #000;
+            font-size: 12px;
+            color: #000;
+        }
+
+        .so-table-wrap {
+            overflow: visible !important;
+        }
+
+        .so-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            border-collapse: collapse !important;
+            font-size: 8px !important;
+        }
+
+        .so-table th,
+        .so-table td {
+            border: 1px solid #777 !important;
+            padding: 6px 5px !important;
+            color: #000 !important;
+            background: #fff !important;
+        }
+
+        .so-table th {
+            background: #eee !important;
+            font-size: 7px !important;
+        }
+
+        .so-number,
+        .so-view-link {
+            color: #000 !important;
+            text-decoration: none !important;
+        }
+
+        .so-status {
+            background: none !important;
+            color: #000 !important;
+            border: 0 !important;
+            padding: 0 !important;
+        }
+
+        .so-summary {
+            margin-bottom: 10px !important;
+        }
+
+        .so-summary-card {
+            border: 1px solid #777 !important;
+            padding: 7px !important;
+        }
+
+        .so-summary-label {
+            color: #000 !important;
+            font-size: 8px !important;
+        }
+
+        .so-summary-value {
+            color: #000 !important;
+            font-size: 12px !important;
+        }
+
+        .so-footer {
+            border-top: 1px solid #777 !important;
+            color: #000 !important;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+
+        a {
+            color: #000 !important;
+        }
+    }
+
+    .so-print-header {
+        display: none;
+    }
+</style>
+
+<div class="so-page">
+
+    <!-- PAGE HEADER -->
+    <div class="so-header">
+        <div>
+            <h2>Sales Orders</h2>
+            <div class="so-subtitle">
+                Create and manage customer sales orders.
+            </div>
+        </div>
+
+        <div class="so-actions so-no-print">
+            <button type="button"
+                    class="so-btn so-btn-print"
+                    onclick="window.print()">
+                Print Register
+            </button>
+
+            <a href="{% url 'sales_management:sales_order_create' %}"
+               class="so-btn so-btn-primary">
+                + Create Sales Order
+            </a>
+        </div>
+    </div>
+
+    <!-- PRINT HEADER -->
+    <div class="so-print-header">
+        <h1>AVG POLYMERS INDIA PRIVATE LIMITED</h1>
+        <p>Sales Order Register</p>
+        <p>Printed on: {% now "d-m-Y H:i" %}</p>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="so-filter-card so-no-print">
+        <form method="get"
+              action="{% url 'sales_management:sales_order_list' %}"
+              class="so-filter-form">
+
+            <div class="so-field">
+                <label for="so-search">Search Sales Orders</label>
+                <input type="text"
+                       id="so-search"
+                       name="q"
+                       value="{{ query|default:'' }}"
+                       placeholder="Search order number or customer">
+            </div>
+
+            <div class="so-field">
+                <label for="so-status">Order Status</label>
+                <select name="status" id="so-status">
+                    <option value="">All Statuses</option>
+                    <option value="DRAFT"
+                        {% if selected_status == "DRAFT" %}selected{% endif %}>
+                        Draft
+                    </option>
+                    <option value="PENDING"
+                        {% if selected_status == "PENDING" %}selected{% endif %}>
+                        Pending
+                    </option>
+                    <option value="APPROVED"
+                        {% if selected_status == "APPROVED" %}selected{% endif %}>
+                        Approved
+                    </option>
+                    <option value="PARTIAL"
+                        {% if selected_status == "PARTIAL" %}selected{% endif %}>
+                        Partially Delivered
+                    </option>
+                    <option value="DELIVERED"
+                        {% if selected_status == "DELIVERED" %}selected{% endif %}>
+                        Delivered
+                    </option>
+                    <option value="CANCELLED"
+                        {% if selected_status == "CANCELLED" %}selected{% endif %}>
+                        Cancelled
+                    </option>
+                </select>
+            </div>
+
+            <div class="so-actions">
+                <button type="submit" class="so-btn so-btn-primary">
+                    Search
+                </button>
+
+                <a href="{% url 'sales_management:sales_order_list' %}"
+                   class="so-btn so-btn-print">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="so-summary">
+        <div class="so-summary-card">
+            <div class="so-summary-label">Total Sales Orders</div>
+            <div class="so-summary-value">{{ orders|length }}</div>
+        </div>
+
+        <div class="so-summary-card">
+            <div class="so-summary-label">Displayed Order Quantity</div>
+            <div class="so-summary-value">
+                {% with total_qty=0 %}
+                    {{ total_qty }}
+                {% endwith %}
+            </div>
+        </div>
+
+        <div class="so-summary-card">
+            <div class="so-summary-label">Register Status</div>
+            <div class="so-summary-value" style="font-size:15px;">
+                {% if selected_status %}
+                    {{ selected_status }}
+                {% else %}
+                    All Orders
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SALES ORDER REGISTER -->
+    <div class="so-table-card">
+
+        <div class="so-table-heading">
+            Sales Order Register
+        </div>
+
+        <div class="so-table-wrap">
+            <table class="so-table">
+                <thead>
+                    <tr>
+                        <th style="width:45px;">S.No.</th>
+                        <th>Sales Order No.</th>
+                        <th>Order Date</th>
+                        <th>Customer</th>
+                        <th>Warehouse</th>
+                        <th class="so-number-cell">Order Qty</th>
+                        <th class="so-number-cell">Delivered Qty</th>
+                        <th class="so-number-cell">Pending Qty</th>
+                        <th class="so-money">Grand Total (₹)</th>
+                        <th>Status</th>
+                        <th class="so-no-print">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <a class="so-number"
+                               href="{% url 'sales_management:sales_order_detail' order.pk %}">
+                                {{ order.order_number }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {{ order.order_date|date:"d-m-Y" }}
+                        </td>
+
+                        <td>
+                            <div class="so-customer">
+                                {{ order.customer.company_name|default:order.customer }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ order.warehouse|default:"-" }}
+                        </td>
+
+                        <td class="so-number-cell">
+                            {{ order.total_quantity|default:0|floatformat:2|intcomma }}
+                        </td>
+
+                        <td class="so-number-cell">
+                            {{ order.delivered_quantity|default:0|floatformat:2|intcomma }}
+                        </td>
+
+                        <td class="so-number-cell">
+                            {{ order.pending_quantity|default:0|floatformat:2|intcomma }}
+                        </td>
+
+                        <td class="so-money">
+                            ₹ {{ order.grand_total|default:0|floatformat:2|intcomma }}
+                        </td>
+
+                        <td>
+                            {% with status=order.status|default:"DRAFT" %}
+                                <span class="so-status
+                                    {% if status == 'DRAFT' %}so-status-draft
+                                    {% elif status == 'PENDING' %}so-status-pending
+                                    {% elif status == 'APPROVED' %}so-status-approved
+                                    {% elif status == 'PARTIAL' %}so-status-partial
+                                    {% elif status == 'DELIVERED' %}so-status-delivered
+                                    {% elif status == 'CANCELLED' %}so-status-cancelled
+                                    {% endif %}">
+                                    {{ order.get_status_display|default:status }}
+                                </span>
+                            {% endwith %}
+                        </td>
+
+                        <td class="so-no-print">
+                            <a class="so-view-link"
+                               href="{% url 'sales_management:sales_order_detail' order.pk %}">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="so-empty">
+                            No sales orders found.
+                            {% if query or selected_status %}
+                                Try changing your search or filter.
+                            {% else %}
+                                Create your first sales order to get started.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="so-footer">
+            Showing {{ orders|length }} sales order{{ orders|length|pluralize }}.
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,533 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Order - {{ order.do_number }}</title>
+
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 7mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 12px;
+            background: #f1f3f5;
+            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+        }
+
+        .do-page {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 18px;
+            background: #fff;
+            border: 1px solid #d5d9dd;
+        }
+
+        .company-header {
+            text-align: center;
+            border-bottom: 2px solid #222;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .company-name {
+            margin: 0;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .document-title {
+            margin: 5px 0 0;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .document-subtitle {
+            margin-top: 3px;
+            font-size: 9px;
+            color: #555;
+        }
+
+        .section {
+            margin-top: 9px;
+        }
+
+        .section-title {
+            background: #e9edf1;
+            border: 1px solid #c8cdd2;
+            padding: 5px 7px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-left: 1px solid #d5d9dd;
+            border-top: 1px solid #d5d9dd;
+        }
+
+        .detail-cell {
+            min-height: 37px;
+            padding: 5px 7px;
+            border-right: 1px solid #d5d9dd;
+            border-bottom: 1px solid #d5d9dd;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-label {
+            display: block;
+            margin-bottom: 3px;
+            color: #666;
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            display: block;
+            color: #222;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .supplier-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            border-left: 1px solid #d5d9dd;
+            border-top: 1px solid #d5d9dd;
+        }
+
+        .supplier-grid .detail-cell {
+            min-height: 38px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .material-table {
+            margin-top: 0;
+            font-size: 8px;
+        }
+
+        .material-table th,
+        .material-table td {
+            border: 1px solid #c8cdd2;
+            padding: 5px 3px;
+            text-align: center;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+        }
+
+        .material-table th {
+            background: #eef1f4;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 7.5px;
+        }
+
+        .material-table td.material-name {
+            text-align: left;
+        }
+
+        .material-table tbody tr {
+            page-break-inside: avoid;
+        }
+
+        .material-table tfoot td {
+            background: #f1f3f5;
+            font-weight: 700;
+        }
+
+        .text-left { text-align: left !important; }
+        .text-right { text-align: right !important; }
+        .text-center { text-align: center !important; }
+
+        .remarks-box {
+            min-height: 35px;
+            padding: 7px;
+            border: 1px solid #d5d9dd;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .signatures {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+            page-break-inside: avoid;
+        }
+
+        .signature-box {
+            min-height: 55px;
+            padding-top: 28px;
+            border-bottom: 1px solid #555;
+            text-align: center;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .signature-name {
+            display: block;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        .footer {
+            margin-top: 12px;
+            padding-top: 6px;
+            border-top: 1px solid #bbb;
+            text-align: center;
+            color: #666;
+            font-size: 8px;
+        }
+
+        .muted { color: #777; }
+        .status { font-weight: 700; text-transform: uppercase; }
+
+        .no-print {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+        .no-print button {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #1a56db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        .no-print button:hover { background: #1e40af; }
+
+        @media screen {
+            .do-page { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
+        }
+
+        @media print {
+            html, body {
+                width: 100%;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #000;
+                font-size: 8px;
+            }
+
+            .no-print { display: none !important; }
+
+            .do-page {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                box-shadow: none;
+            }
+
+            .section { margin-top: 6px; }
+            .company-header { padding-bottom: 5px; margin-bottom: 6px; }
+            .company-name { font-size: 19px; }
+            .document-title { font-size: 12px; }
+            .detail-cell { min-height: 29px; padding: 3px 5px; }
+            .material-table th, .material-table td { padding: 3px 2px; font-size: 7px; }
+            .material-table th { font-size: 6.5px; }
+            .signatures { margin-top: 20px; }
+            .footer { margin-top: 7px; }
+
+            thead { display: table-header-group; }
+            tfoot { display: table-row-group; }
+
+            tr, .section-title, .details-grid, .supplier-grid, .summary-grid, .checklist-grid {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Print Button -->
+    <div class="no-print">
+        <button onclick="window.print()">🖨️ Click to Print</button>
+    </div>
+
+    <div class="do-page">
+
+        <!-- COMPANY HEADER -->
+        <header class="company-header">
+            <h1 class="company-name">AVG POLYMERS</h1>
+            <h2 class="document-title">DELIVERY ORDER</h2>
+            <div class="document-subtitle">
+                Material Dispatch, Logistics &amp; Billing Record
+            </div>
+        </header>
+
+        <!-- DO AND BILLING DETAILS -->
+        <section class="section">
+            <div class="section-title">Delivery Order &amp; Billing Details</div>
+
+            <div class="details-grid">
+                <div class="detail-cell">
+                    <span class="detail-label">DO Number</span>
+                    <span class="detail-value">{{ order.do_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">DO Date</span>
+                    <span class="detail-value">{{ order.do_date|date:"d-m-Y"|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Warehouse</span>
+                    <span class="detail-value">{{ order.warehouse|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">DO Status</span>
+                    <span class="detail-value status">{{ order.get_status_display|default:order.status|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Billing Status</span>
+                    <span class="detail-value">{{ order.get_billing_option_display|default:order.billing_option|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Invoice Number</span>
+                    <span class="detail-value">{{ order.billing_invoice_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Invoice Date</span>
+                    <span class="detail-value">{{ order.billing_invoice_date|date:"d-m-Y"|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Customer Reference</span>
+                    <span class="detail-value">{{ order.customer_reference|default:"—" }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CUSTOMER DETAILS -->
+        <section class="section">
+            <div class="section-title">Customer Details</div>
+            <div class="supplier-grid">
+
+
+                <!-- <div class="detail-cell">
+                    <span class="detail-label">Customer Code</span>
+                    <span class="detail-value">{{ order.customer.customer_code|default:"—" }}</span>
+                </div> -->
+
+
+                <div class="detail-cell">
+                    <span class="detail-label">Customer Name</span>
+                    <span class="detail-value">{{ order.customer.company_name|default:order.customer|default:"—" }}</span>
+                </div>
+            </div>
+            <div class="details-grid">
+
+                
+
+
+
+
+
+
+                
+            <!-- 
+                <div class="detail-cell">
+                    <span class="detail-label">Contact Person</span>
+                    <span class="detail-value">{{ order.customer.contact_person|default:"—" }}</span>
+                </div>
+
+                <div class="detail-cell">
+                    <span class="detail-label">Mobile</span>
+                    <span class="detail-value">{{ order.customer.mobile|default:"—" }}</span>
+                </div>
+
+
+                <div class="detail-cell" style="grid-column: span 2;">
+                    <span class="detail-label">Billing Address</span>
+                    <span class="detail-value">{{ order.customer.billing_address|default:"—" }}</span>
+                </div> -->
+
+
+
+
+
+
+
+
+
+                
+            </div>
+        </section>
+
+        <!-- MATERIAL DISPATCH DETAILS -->
+        <section class="section">
+            <div class="section-title">Material Dispatch Details</div>
+
+            <table class="material-table">
+                <thead>
+                    <tr>
+                        <th style="width: 4%;">S.No.</th>
+                        <th style="width: 12%;">Product Code</th>
+                        <th style="width: 23%;">Product Name</th>
+                        <th style="width: 15%;">Batch / Lot No.</th>
+                        <th style="width: 9%;">Quantity</th>
+                        <th style="width: 5%;">UOM</th>
+                        <th style="width: 10%;">Rate</th>
+                        <th style="width: 10%;">Discount %</th>
+                        <th style="width: 12%;">Taxable Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.product.code|default:"—" }}</td>
+                        <td class="material-name">{{ item.product.name|default:"—" }}</td>
+                        <td>
+                            {% for batch in item.dispatch_batches.all %}
+                                <div>{{ batch.batch_lot_number }} ({{ batch.quantity }})</div>
+                            {% empty %}
+                                {{ item.batch_lot_number|default:"—" }}
+                            {% endfor %}
+                        </td>
+                        <td>{{ item.quantity|floatformat:3 }}</td>
+                        <td>{{ item.uom|default:"KG" }}</td>
+                        <td>₹{{ item.rate|floatformat:2 }}</td>
+                        <td>{{ item.discount_percent|floatformat:2 }}%</td>
+                        <td>₹{{ item.line_subtotal|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="muted">No material items found for this Delivery Order.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-left">TOTAL QUANTITY</td>
+                        <td>{{ total_qty|floatformat:3 }}</td>
+                        <td colspan="4" class="text-right">
+                            <strong>Subtotal:</strong> ₹{{ subtotal|floatformat:2 }} | 
+                            <strong>Tax:</strong> ₹{{ total_tax|floatformat:2 }} | 
+                            <strong>Grand Total:</strong> ₹{{ grand_total|floatformat:2 }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </section>
+
+        <!-- DISPATCH DETAILS -->
+        {% if order.dispatch_details_updated_at %}
+        <section class="section">
+            <div class="section-title">Dispatch Logistics Details</div>
+
+            <div class="details-grid">
+                <div class="detail-cell">
+                    <span class="detail-label">Vehicle Number</span>
+                    <span class="detail-value">{{ order.vehicle_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Transporter Name</span>
+                    <span class="detail-value">{{ order.transporter_name|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Transporter Mobile</span>
+                    <span class="detail-value">{{ order.transporter_mobile|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">GR / LR Number</span>
+                    <span class="detail-value">{{ order.gr_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Delivery Challan</span>
+                    <span class="detail-value">{{ order.challan_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">E-Way Bill</span>
+                    <span class="detail-value">{{ order.eway_bill_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Freight Charges</span>
+                    <span class="detail-value">₹{{ order.freight_charges|floatformat:2 }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Labour Charges</span>
+                    <span class="detail-value">₹{{ order.labour_charges|floatformat:2 }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Warehouse Invoice Ref</span>
+                    <span class="detail-value">{{ order.invoice_number|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Dispatched By</span>
+                    <span class="detail-value">{{ order.dispatched_by.get_username|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Dispatched At</span>
+                    <span class="detail-value">{{ order.dispatched_at|date:"d-m-Y H:i"|default:"—" }}</span>
+                </div>
+                <div class="detail-cell">
+                    <span class="detail-label">Dispatch Updated By</span>
+                    <span class="detail-value">{{ order.dispatch_details_updated_by.get_username|default:"—" }}</span>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- REMARKS -->
+        {% if order.remarks or order.dispatch_remarks %}
+        <section class="section">
+            <div class="section-title">Remarks</div>
+            <div class="remarks-box">
+                {% if order.remarks %}<strong>Order:</strong> {{ order.remarks }}<br>{% endif %}
+                {% if order.dispatch_remarks %}<strong>Dispatch:</strong> {{ order.dispatch_remarks }}{% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- SIGNATURES -->
+        <div class="signatures">
+            <div class="signature-box">
+                Prepared By
+                <span class="signature-name">{{ order.created_by.get_username|default:"" }}</span>
+            </div>
+            <div class="signature-box">
+                Checked By
+                <span class="signature-name"></span>
+            </div>
+            <div class="signature-box">
+                Receiver Signature
+                <span class="signature-name"></span>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            AVG POLYMERS | Delivery Order | Generated from the internal ERP system
+        </footer>
+
+    </div>
+
+</body>
+</html>

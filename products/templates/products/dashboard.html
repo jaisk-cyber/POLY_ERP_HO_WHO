@@ -1,0 +1,427 @@
+
+
+
+{% extends "base.html" %}
+{% block title %}Dashboard — AVG ERP{% endblock %}
+
+{% block content %}
+
+<style>
+    .dash-welcome {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    .dash-welcome h2 { margin: 0; font-size: 22px; font-weight: 750; color: #0f172a; }
+    .dash-welcome .badge { font-size: 12px; padding: 6px 12px; }
+
+    .wh-filter-bar {
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 13px;
+        padding: 16px 20px; margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(15,23,42,.04);
+    }
+    .wh-filter-bar label {
+        font-size: 13px; font-weight: 750; color: #334155;
+        margin: 0; white-space: nowrap;
+    }
+    .wh-filter-bar select {
+        height: 40px; padding: 8px 14px;
+        border: 1px solid #cbd5e1; border-radius: 8px;
+        background: #f8fafc; color: #0f172a; font-size: 13px;
+        min-width: 280px; cursor: pointer;
+    }
+    .wh-filter-bar select:focus {
+        outline: none; border-color: #3b82f6;
+        box-shadow: 0 0 0 3px #dbeafe; background: #fff;
+    }
+    .wh-filter-bar .hint {
+        font-size: 12px; color: #64748b; margin-left: auto;
+    }
+
+    .wh-card {
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 13px;
+        box-shadow: 0 3px 12px rgba(15,23,42,.04); overflow: hidden;
+        margin-bottom: 22px;
+    }
+    .wh-header {
+        padding: 16px 20px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .wh-title-row {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .wh-header h4 {
+        margin: 0; font-size: 16px; font-weight: 750; color: #0f172a;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .wh-header .wh-meta { color: #64748b; font-size: 12px; font-weight: 500; }
+
+    .wh-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wh-stat {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 8px 14px; border-radius: 10px;
+        font-size: 12px; font-weight: 700;
+        text-decoration: none; cursor: pointer;
+        border: 2px solid transparent;
+        transition: transform .1s ease, box-shadow .15s ease;
+    }
+    .wh-stat .val { font-size: 14px; font-weight: 800; }
+    .wh-stat:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15,23,42,.1); }
+
+    .wh-stat.blue   { background: #eff6ff; color: #1d4ed8; }
+    .wh-stat.gray   { background: #f1f5f9; color: #475569; }
+    .wh-stat.green  { background: #dcfce7; color: #166534; }
+    .wh-stat.amber  { background: #fef3c7; color: #92400e; }
+    .wh-stat.red    { background: #fee2e2; color: #991b1b; }
+    .wh-stat.purple { background: #ede9fe; color: #6d28d9; }
+
+    .wh-stat.is-active {
+        border-color: currentColor;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+
+    .wh-stat.disabled {
+        opacity: .55; cursor: not-allowed; pointer-events: none;
+    }
+
+    .wh-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .wh-table { width: 100%; min-width: 1260px; border-collapse: collapse; }
+    .wh-table th {
+        padding: 12px 12px; background: #f8fafc; color: #64748b;
+        font-size: 10px; font-weight: 800; text-transform: uppercase;
+        letter-spacing: .05em; text-align: left; white-space: nowrap;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .wh-table td {
+        padding: 12px 12px; border-top: 1px solid #f1f5f9;
+        color: #334155; font-size: 12px; vertical-align: middle;
+    }
+    .wh-table tbody tr:hover { background: #f8fafc; }
+    .wh-table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .wh-table th.num { text-align: right; }
+
+    /* S.No column */
+    .wh-table th.sno-col,
+    .wh-table td.sno-col {
+        width: 50px; text-align: center;
+        color: #94a3b8; font-weight: 700; font-size: 11px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .prod-name { display: block; font-weight: 750; color: #0f172a; font-size: 12px; line-height: 1.4; }
+    .prod-code { display: block; margin-top: 3px; color: #64748b; font-size: 10px; }
+
+    .pill {
+        display: inline-block; padding: 4px 9px; border-radius: 20px;
+        font-size: 10px; font-weight: 750; white-space: nowrap;
+    }
+    .pill-mat { background: #eff6ff; color: #1d4ed8; }
+    .pill-ok  { background: #dcfce7; color: #166534; }
+    .pill-low { background: #fef3c7; color: #92400e; }
+    .pill-out { background: #fee2e2; color: #991b1b; }
+
+    .wh-empty {
+        padding: 45px 20px; text-align: center; color: #64748b; font-size: 13px;
+    }
+    .wh-empty strong {
+        display: block; margin-bottom: 8px; color: #334155; font-size: 15px;
+    }
+    .wh-empty .lock-icon {
+        font-size: 32px; display: block; margin-bottom: 8px;
+    }
+
+    .btn-outline-primary {
+        border: 1px solid #93c5fd; color: #1d4ed8; background: #fff;
+        padding: 6px 12px; border-radius: 7px; font-size: 12px;
+        font-weight: 700; text-decoration: none; white-space: nowrap;
+        display: inline-block;
+    }
+    .btn-outline-primary:hover { background: #eff6ff; }
+
+    .mod-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px; margin-top: 6px;
+    }
+    .mod-card {
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 13px;
+        box-shadow: 0 3px 12px rgba(15,23,42,.04);
+    }
+    .mod-card-head {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px; padding: 15px 18px; border-bottom: 1px solid #e2e8f0;
+    }
+    .mod-card-head h5 {
+        margin: 0; font-size: 15px; font-weight: 750; color: #0f172a;
+    }
+    .mod-card-body { padding: 18px; }
+    .mod-stats {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .mod-stat {
+        padding: 14px; border-radius: 9px; background: #f8fafc;
+        text-align: center; border: 1px solid #eef2f7;
+    }
+    .mod-stat .val { font-size: 22px; font-weight: 800; color: #0f172a; }
+    .mod-stat .lbl {
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .05em; color: #64748b; margin-top: 4px;
+    }
+    .mod-stat.warn .val { color: #b45309; }
+    .mod-stat.danger .val { color: #b91c1c; }
+    .mod-stat.good .val { color: #166534; }
+
+    @media (max-width: 900px) {
+        .mod-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+        .dash-welcome h2 { font-size: 18px; }
+        .wh-filter-bar select { min-width: 100%; }
+        .wh-filter-bar .hint { margin-left: 0; width: 100%; }
+        .mod-stat .val { font-size: 18px; }
+        .wh-stat { padding: 6px 10px; font-size: 11px; }
+        .wh-stat .val { font-size: 12px; }
+    }
+</style>
+
+<div class="dash-welcome">
+    <h2>Welcome, {{ user.get_full_name|default:user.get_username }}</h2>
+    <span class="badge bg-secondary">{{ role|default:"User" }}</span>
+</div>
+
+<!-- ============ WAREHOUSE DROPDOWN ============ -->
+<div class="wh-filter-bar">
+    <label for="warehouse-select">🏭 Select Warehouse:</label>
+
+    <form method="get" style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="warehouse-select" name="warehouse" onchange="this.form.submit()">
+            {% for value, label in warehouse_choices %}
+                <option value="{{ value }}"
+                    {% if selected_warehouse == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+        <input type="hidden" name="status" value="{{ selected_status }}">
+        <noscript>
+            <button type="submit" class="btn-outline-primary">Apply</button>
+        </noscript>
+    </form>
+
+    <span class="hint">Showing products and stock for the selected warehouse only.</span>
+</div>
+
+<!-- ============ PRODUCT + STOCK TABLE ============ -->
+<div class="wh-card">
+
+    <div class="wh-header">
+
+        <div class="wh-title-row">
+            <h4>
+                📦 {{ selected_warehouse_label }}
+                <span class="wh-meta">
+                    {% if selected_status == "ALL" %}
+                        — showing all {{ stock_summary.count }} product{{ stock_summary.count|pluralize }}
+                    {% else %}
+                        — {{ stock_summary.filtered_count }} of {{ stock_summary.count }} product{{ stock_summary.count|pluralize }}
+                        (filtered: {{ selected_status }})
+                    {% endif %}
+                </span>
+            </h4>
+        </div>
+
+        <!-- FILTER CHIPS: All / In Stock / Low / Out + info chips -->
+        <div class="wh-stats">
+
+            <a href="?warehouse={{ selected_warehouse|urlencode }}&status=ALL"
+               class="wh-stat blue {% if selected_status == 'ALL' %}is-active{% endif %}">
+                All <span class="val">{{ stock_summary.count }}</span>
+            </a>
+
+            <a href="?warehouse={{ selected_warehouse|urlencode }}&status=IN"
+               class="wh-stat green {% if selected_status == 'IN' %}is-active{% endif %}
+                      {% if stock_summary.in_count == 0 and selected_status != 'IN' %}disabled{% endif %}">
+                In Stock <span class="val">{{ stock_summary.in_count }}</span>
+            </a>
+
+            <a href="?warehouse={{ selected_warehouse|urlencode }}&status=LOW"
+               class="wh-stat amber {% if selected_status == 'LOW' %}is-active{% endif %}
+                      {% if stock_summary.low_count == 0 and selected_status != 'LOW' %}disabled{% endif %}">
+                Low <span class="val">{{ stock_summary.low_count }}</span>
+            </a>
+
+            <a href="?warehouse={{ selected_warehouse|urlencode }}&status=OUT"
+               class="wh-stat red {% if selected_status == 'OUT' %}is-active{% endif %}
+                      {% if stock_summary.out_count == 0 and selected_status != 'OUT' %}disabled{% endif %}">
+                Out <span class="val">{{ stock_summary.out_count }}</span>
+            </a>
+
+            <span class="wh-stat purple" title="Total products across all warehouses">
+                Total Products <span class="val">{{ product_stats.total|default:0 }}</span>
+            </span>
+
+            <span class="wh-stat gray" title="Total available stock in this warehouse">
+                Total Available <span class="val">{{ stock_summary.total_available|floatformat:0 }}</span>
+            </span>
+
+            <span class="wh-stat gray" title="Total minimum stock across products">
+                Min <span class="val">{{ stock_summary.total_minimum|floatformat:0 }}</span>
+            </span>
+
+        </div>
+
+    </div>
+
+    {% if stock_rows %}
+    <div class="wh-table-wrap">
+        <table class="wh-table">
+            <thead>
+                <tr>
+                    <th class="sno-col">#</th>
+                    <th>Product</th>
+                    <th>Material</th>
+                    <th>Brand / Grade</th>
+                    <th class="num">Opening</th>
+                    <th class="num">Received</th>
+                    <th class="num">Issued</th>
+                    <th class="num">Current</th>
+                    <th class="num">Reserved</th>
+                    <th class="num">QC Hold</th>
+                    <th class="num">Available</th>
+                    <th class="num">Min</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in stock_rows %}
+                <tr>
+                    <td class="sno-col">{{ forloop.counter }}</td>
+                    <td>
+                        <span class="prod-name">{{ row.name|default:"Unnamed Product" }}</span>
+                        <span class="prod-code">{{ row.code }}</span>
+                    </td>
+                    <td>
+                        {% if row.material and row.material != "—" %}
+                            <span class="pill pill-mat">{{ row.material }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {{ row.brand }}
+                        {% if row.grade and row.grade != "—" %}
+                            <span style="color:#94a3b8;">/ {{ row.grade }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="num">{{ row.opening|floatformat:3 }}</td>
+                    <td class="num">{{ row.received|floatformat:3 }}</td>
+                    <td class="num">{{ row.issued|floatformat:3 }}</td>
+                    <td class="num">{{ row.current|floatformat:3 }}</td>
+                    <td class="num">{{ row.reserved|floatformat:3 }}</td>
+                    <td class="num">{{ row.qc_hold|floatformat:3 }}</td>
+                    <td class="num"><strong>{{ row.available|floatformat:3 }} {{ row.uom }}</strong></td>
+                    <td class="num">{{ row.minimum|floatformat:3 }}</td>
+                    <td>
+                        {% if row.status == "IN" %}
+                            <span class="pill pill-ok">In Stock</span>
+                        {% elif row.status == "LOW" %}
+                            <span class="pill pill-low">Low Stock</span>
+                        {% else %}
+                            <span class="pill pill-out">Out of Stock</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="wh-empty">
+            {% if not can_view_selected %}
+                <span class="lock-icon">🔒</span>
+                <strong>You don't have access to this warehouse</strong>
+                Your account only has permission to view its own warehouse.
+                Try choosing a different warehouse from the dropdown above.
+            {% elif selected_status != "ALL" %}
+                <strong>No products match this filter</strong>
+                No products match the <em>{{ selected_status }}</em> filter in {{ selected_warehouse_label }}.
+                <br><br>
+                <a href="?warehouse={{ selected_warehouse|urlencode }}&status=ALL"
+                   class="btn-outline-primary">Show All</a>
+            {% else %}
+                <strong>No products to show</strong>
+                There are no products with warehouse stock records for
+                <em>{{ selected_warehouse_label }}</em>.
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<!-- ============ PURCHASE + SALES CARDS ============ -->
+<div class="mod-grid">
+
+    {% if can_view_purchase %}
+    <div class="mod-card">
+        <div class="mod-card-head">
+            <h5>🛒 Purchase Management</h5>
+            <a href="{% url 'purchase_management:dashboard' %}" class="btn-outline-primary">Open</a>
+        </div>
+        <div class="mod-card-body">
+            <div class="mod-stats">
+                <div class="mod-stat">
+                    <div class="val">{{ purchase_stats.suppliers }}</div>
+                    <div class="lbl">Suppliers</div>
+                </div>
+                <div class="mod-stat warn">
+                    <div class="val">{{ purchase_stats.open_pos }}</div>
+                    <div class="lbl">Open POs</div>
+                </div>
+                <div class="mod-stat danger">
+                    <div class="val">{{ purchase_stats.pending_grns }}</div>
+                    <div class="lbl">Pending GRNs</div>
+                </div>
+                <div class="mod-stat good">
+                    <div class="val">{{ purchase_stats.completed_grns }}</div>
+                    <div class="lbl">Completed GRNs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if can_view_sales %}
+    <div class="mod-card">
+        <div class="mod-card-head">
+            <h5>💰 Sales Management</h5>
+            <a href="{% url 'sales_management:dashboard' %}" class="btn-outline-primary">Open</a>
+        </div>
+        <div class="mod-card-body">
+            <div class="mod-stats">
+                <div class="mod-stat">
+                    <div class="val">{{ sales_stats.customers }}</div>
+                    <div class="lbl">Customers</div>
+                </div>
+                <div class="mod-stat warn">
+                    <div class="val">{{ sales_stats.open_orders }}</div>
+                    <div class="lbl">Open Orders</div>
+                </div>
+                <div class="mod-stat">
+                    <div class="val">{{ sales_stats.delivery_orders }}</div>
+                    <div class="lbl">Delivery Orders</div>
+                </div>
+                <div class="mod-stat good">
+                    <div class="val">{{ sales_stats.invoices }}</div>
+                    <div class="lbl">Invoices</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

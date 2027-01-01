@@ -1,0 +1,582 @@
+{% extends "products/base.html" %}
+{% load static %}
+
+{% block title %}Dispatch — {{ delivery_order.do_number }} | AVG Polymers{% endblock %}
+
+{% block content %}
+<style>
+    /* ===================== BASE ===================== */
+    .dispatch-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1rem .75rem 6rem;
+    }
+    @media (min-width: 768px) {
+        .dispatch-wrap { padding: 1.5rem 1.5rem 6rem; }
+    }
+
+    /* ===================== HEADER ===================== */
+    .dispatch-title {
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: #1a1d21;
+        margin: 0;
+    }
+    @media (min-width: 768px) { .dispatch-title { font-size: 1.4rem; } }
+
+    .dispatch-sub {
+        font-size: .82rem;
+        color: #6c757d;
+        margin: .15rem 0 0;
+    }
+
+    /* ===================== SUMMARY STRIP ===================== */
+    .summary-strip {
+        background: #f8f9fa;
+        border-left: 4px solid #0d6efd;
+        border-radius: .5rem;
+        padding: .85rem 1rem;
+    }
+    .summary-item { min-width: 0; }
+    .summary-item .lbl {
+        display: block;
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #6c757d;
+        margin-bottom: .1rem;
+    }
+    .summary-item .val {
+        font-size: .9rem;
+        font-weight: 600;
+        color: #1a1d21;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* ===================== CARD ===================== */
+    .panel {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: .65rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,.04);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+    .panel-head {
+        padding: .85rem 1rem;
+        border-bottom: 1px solid #eef0f2;
+        background: #fbfcfd;
+    }
+    .panel-head h6 {
+        margin: 0;
+        font-weight: 700;
+        font-size: .92rem;
+        color: #1a1d21;
+    }
+    .panel-body { padding: 1rem; }
+
+    /* ===================== FORM FIELDS (uniform look) ===================== */
+    .dispatch-wrap .form-label {
+        font-size: .75rem;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: .25rem;
+    }
+    .dispatch-wrap .form-control,
+    .dispatch-wrap .form-select {
+        font-size: .875rem;
+        border: 1px solid #ced4da;
+        border-radius: .4rem;
+        padding: .5rem .65rem;
+        min-height: 40px;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .dispatch-wrap .form-control:focus,
+    .dispatch-wrap .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13,110,253,.12);
+    }
+    .dispatch-wrap textarea.form-control { min-height: 40px; resize: vertical; }
+    .dispatch-wrap .field-error {
+        font-size: .72rem;
+        font-weight: 600;
+        color: #dc3545;
+        margin-top: .2rem;
+    }
+
+    /* ===================== PRODUCT CARD ===================== */
+    .prod-card { border-left: 4px solid #198754; }
+    .prod-head {
+        padding: .85rem 1rem;
+        background: #fbfcfd;
+        border-bottom: 1px solid #eef0f2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+    }
+    .prod-name {
+        font-weight: 700;
+        font-size: .9rem;
+        color: #198754;
+        margin: 0;
+    }
+    .prod-meta {
+        font-size: .78rem;
+        color: #6c757d;
+        margin: .1rem 0 0;
+    }
+    .prod-meta strong { color: #1a1d21; }
+
+    /* ===================== TABLE ===================== */
+    .batch-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .85rem;
+        margin: 0;
+    }
+    .batch-tbl thead th {
+        font-size: .7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        color: #6c757d;
+        background: #f4f6f8;
+        padding: .6rem .75rem;
+        white-space: nowrap;
+        border-bottom: 2px solid #e4e7ea;
+    }
+    .batch-tbl tbody td {
+        padding: .55rem .75rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f3f4;
+    }
+    .batch-tbl tbody tr:last-child td { border-bottom: none; }
+    .batch-tbl tbody tr:hover { background: #f9fffb; }
+
+    /* Row action button */
+    .btn-remove {
+        font-size: .72rem;
+        font-weight: 700;
+        padding: .3rem .55rem;
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        background: #fff;
+        border-radius: .35rem;
+        transition: all .15s;
+        white-space: nowrap;
+    }
+    .btn-remove:hover { background: #dc3545; color: #fff; }
+
+    /* ===================== TOTAL BAR ===================== */
+    .total-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+        padding: .6rem .75rem;
+        background: #f8f9fa;
+        border-top: 1px solid #eef0f2;
+        font-size: .8rem;
+    }
+    .total-badge {
+        font-size: .82rem;
+        font-weight: 700;
+        padding: .3rem .8rem;
+        border-radius: 50rem;
+        background: #e7f1ff;
+        color: #0d6efd;
+        white-space: nowrap;
+        transition: all .2s;
+    }
+    .total-badge.over {
+        background: #dc3545;
+        color: #fff;
+        animation: pulseRed 1s infinite;
+    }
+    @keyframes pulseRed {
+        0%   { box-shadow: 0 0 0 0 rgba(220,53,69,.6); }
+        70%  { box-shadow: 0 0 0 8px rgba(220,53,69,0); }
+        100% { box-shadow: 0 0 0 0 rgba(220,53,69,0); }
+    }
+
+    /* ===================== MOBILE: STACK ROWS ===================== */
+    @media (max-width: 767.98px) {
+        .batch-tbl thead { display: none; }
+        .batch-tbl, .batch-tbl tbody { display: block; width: 100%; }
+        .batch-tbl tbody tr.batch-row {
+            display: block;
+            padding: .75rem .8rem;
+            margin: .6rem;
+            border: 1px solid #e9ecef;
+            border-radius: .5rem;
+            background: #fff;
+            position: relative;
+        }
+        .batch-tbl tbody td {
+            display: block;
+            padding: .3rem 0;
+            border: none;
+        }
+        .batch-tbl tbody td::before {
+            content: attr(data-label);
+            display: block;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: #6c757d;
+            margin-bottom: .2rem;
+        }
+        .batch-tbl tbody td.td-action {
+            position: absolute;
+            top: .5rem;
+            right: .5rem;
+            padding: 0;
+        }
+        .batch-tbl tbody td.td-action::before { content: none; }
+        .batch-tbl .form-control,
+        .batch-tbl .form-select { min-height: 38px; }
+    }
+
+    /* ===================== STICKY ACTION BAR ===================== */
+    .action-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-top: 1px solid #e4e7ea;
+        padding: .75rem 1rem;
+        z-index: 1030;
+        box-shadow: 0 -4px 14px rgba(0,0,0,.06);
+    }
+    .action-bar-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: flex-end;
+        gap: .6rem;
+    }
+    .action-bar .btn {
+        font-weight: 700;
+        font-size: .85rem;
+        padding: .55rem 1.4rem;
+        border-radius: .45rem;
+    }
+
+    /* ===================== EMPTY STATE ===================== */
+    .empty-hint {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #adb5bd;
+        font-size: .85rem;
+    }
+</style>
+
+<div class="dispatch-wrap">
+
+    <!-- ============ HEADER ============ -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="dispatch-title">Warehouse Dispatch</h1>
+            <p class="dispatch-sub">
+                DO No: <strong class="text-primary">{{ delivery_order.do_number }}</strong>
+            </p>
+        </div>
+        <a href="{% url 'sales_management:do_detail' delivery_order.pk %}"
+           class="btn btn-sm btn-outline-secondary">
+            &larr; Back
+        </a>
+    </div>
+
+    <!-- ============ SUMMARY STRIP ============ -->
+    <div class="summary-strip mb-3">
+        <div class="row g-3">
+            <div class="col-12 col-sm-4 summary-item">
+                <span class="lbl">Customer</span>
+                <span class="val d-block">
+                    {{ delivery_order.customer.company_name|default:delivery_order.customer }}
+                </span>
+            </div>
+            <div class="col-6 col-sm-4 summary-item">
+                <span class="lbl">Warehouse</span>
+                <span class="val d-block">{{ delivery_order.warehouse }}</span>
+            </div>
+            <div class="col-6 col-sm-4 summary-item">
+                <span class="lbl">DO Date</span>
+                <span class="val d-block">{{ delivery_order.do_date|date:"d-m-Y" }}</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" novalidate id="dispatchForm">
+        {% csrf_token %}
+        {{ dispatch_form.non_field_errors }}
+
+        <!-- ============ TRANSPORT DETAILS ============ -->
+        <div class="panel">
+            <div class="panel-head">
+                <h6>Transport &amp; Dispatch Details</h6>
+            </div>
+            <div class="panel-body">
+                <div class="row g-3">
+                    {% for field in dispatch_form %}
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <label class="form-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="field-error">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ PRODUCTS ============ -->
+        <h2 class="fw-bold fs-6 text-dark mt-4 mb-2">Materials to Dispatch</h2>
+
+        {% for item, fs in batch_formsets %}
+        <div class="panel prod-card">
+            <div class="prod-head">
+                <div>
+                    <p class="prod-name">{{ item.product.code }} — {{ item.product.name }}</p>
+                    <p class="prod-meta">
+                        Required Qty: <strong>{{ item.quantity }} {{ item.uom }}</strong>
+                    </p>
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-success add-batch-btn fw-bold px-3"
+                        data-prefix="{{ fs.prefix }}">
+                    + Add Batch
+                </button>
+            </div>
+
+            <div>
+                {{ fs.management_form }}
+                {% if fs.non_form_errors %}
+                    <div class="alert alert-danger m-2 p-2 small">{{ fs.non_form_errors }}</div>
+                {% endif %}
+
+                <table class="batch-tbl" id="table_{{ fs.prefix }}">
+                    <thead>
+                        <tr>
+                            <th style="width:34%;">Batch / Lot No.</th>
+                            <th style="width:18%;">Qty ({{ item.uom }})</th>
+                            <th style="width:34%;">Remarks</th>
+                            <th style="width:14%;" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for form in fs %}
+                        <tr class="batch-row">
+                            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                            <td data-label="Batch / Lot No.">
+                                {{ form.batch_lot_number }}
+                                {% if form.batch_lot_number.errors %}
+                                    <div class="field-error">{{ form.batch_lot_number.errors|striptags }}</div>
+                                {% endif %}
+                            </td>
+
+                            <td data-label="Qty ({{ item.uom }})">
+                                {{ form.quantity }}
+                                {% if form.quantity.errors %}
+                                    <div class="field-error">{{ form.quantity.errors|striptags }}</div>
+                                {% endif %}
+                            </td>
+
+                            <td data-label="Remarks">
+                                {{ form.remarks }}
+                                {% if form.remarks.errors %}
+                                    <div class="field-error">{{ form.remarks.errors|striptags }}</div>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center td-action">
+                                {% if form.instance.pk %}
+                                    <div class="form-check d-inline-block m-0">
+                                        {{ form.DELETE }}
+                                        <label class="form-check-label small fw-bold text-danger ms-1"
+                                               for="{{ form.DELETE.id_for_label }}">Delete</label>
+                                    </div>
+                                {% else %}
+                                    <button type="button"
+                                            class="btn-remove remove-new-row-btn">Remove</button>
+                                    <span class="d-none">{{ form.DELETE }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Hidden template for new rows -->
+                <template id="empty_row_{{ fs.prefix }}">
+                    <tr class="batch-row">
+                        {% for hidden in fs.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <td data-label="Batch / Lot No.">{{ fs.empty_form.batch_lot_number }}</td>
+                        <td data-label="Qty ({{ item.uom }})">{{ fs.empty_form.quantity }}</td>
+                        <td data-label="Remarks">{{ fs.empty_form.remarks }}</td>
+                        <td class="text-center td-action">
+                            <button type="button" class="btn-remove remove-new-row-btn">Remove</button>
+                            <span class="d-none">{{ fs.empty_form.DELETE }}</span>
+                        </td>
+                    </tr>
+                </template>
+
+                <div class="total-bar">
+                    <span class="text-muted">
+                        Max allowed: <strong class="text-dark">{{ item.quantity }} {{ item.uom }}</strong>
+                    </span>
+                    <span class="total-badge total-entered-display"
+                          data-prefix="{{ fs.prefix }}"
+                          data-max="{{ item.quantity }}"
+                          data-uom="{{ item.uom }}">
+                        0.000 {{ item.uom }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="panel">
+            <div class="empty-hint">No products to dispatch.</div>
+        </div>
+        {% endfor %}
+    </form>
+</div>
+
+<!-- ============ STICKY ACTION BAR ============ -->
+<div class="action-bar">
+    <div class="action-bar-inner">
+        <a href="{% url 'sales_management:do_detail' delivery_order.pk %}"
+           class="btn btn-light border">Cancel</a>
+        <button type="submit" form="dispatchForm"
+                class="btn btn-success shadow-sm" id="submitBtn">
+            Confirm Dispatch
+        </button>
+    </div>
+</div>
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* ---------- Update total for one product table ---------- */
+    function updateTotal(prefix) {
+        const table   = document.getElementById(`table_${prefix}`);
+        const display = document.querySelector(`.total-entered-display[data-prefix="${prefix}"]`);
+        if (!table || !display) return;
+
+        let total = 0;
+        table.querySelectorAll("tbody tr.batch-row").forEach(function (row) {
+            const del = row.querySelector('input[name$="-DELETE"]');
+            if (del && del.checked) return;
+            const qty = row.querySelector('input[name$="-quantity"]');
+            if (qty) {
+                const v = parseFloat(qty.value);
+                if (!isNaN(v)) total += v;
+            }
+        });
+
+        const max = parseFloat(display.dataset.max) || 0;
+        const uom = display.dataset.uom || "";
+
+        display.textContent = total.toFixed(3) + " " + uom;
+        display.classList.toggle("over", total > max);
+    }
+
+    /* ---------- Add batch row ---------- */
+    document.querySelectorAll(".add-batch-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const prefix = this.dataset.prefix;
+            const tbody  = document.querySelector(`#table_${prefix} tbody`);
+            const tpl    = document.getElementById(`empty_row_${prefix}`);
+            const totalIn = document.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);
+            if (!tbody || !tpl || !totalIn) return;
+
+            const idx  = parseInt(totalIn.value, 10);
+            const html = tpl.innerHTML.replace(/__prefix__/g, idx);
+            const tmp  = document.createElement("tbody");
+            tmp.innerHTML = html.trim();
+            tbody.appendChild(tmp.querySelector("tr"));
+
+            totalIn.value = idx + 1;
+            updateTotal(prefix);
+        });
+    });
+
+    /* ---------- Remove unsaved row ---------- */
+    document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("remove-new-row-btn")) {
+            const row   = e.target.closest("tr");
+            const table = row ? row.closest("table") : null;
+            if (row) row.remove();
+            if (table) updateTotal(table.id.replace("table_", ""));
+        }
+    });
+
+    /* ---------- Recalculate on qty input / delete toggle ---------- */
+    document.addEventListener("input", function (e) {
+        if (e.target.name && e.target.name.endsWith("-quantity")) {
+            const m = e.target.name.match(/^([a-zA-Z0-9_]+)-/);
+            if (m) updateTotal(m[1]);
+        }
+    });
+    document.addEventListener("change", function (e) {
+        if (e.target.name && e.target.name.endsWith("-DELETE")) {
+            const m = e.target.name.match(/^([a-zA-Z0-9_]+)-/);
+            if (m) updateTotal(m[1]);
+        }
+    });
+
+    /* ---------- Initial totals ---------- */
+    document.querySelectorAll(".total-entered-display").forEach(function (d) {
+        updateTotal(d.dataset.prefix);
+    });
+
+    /* ---------- Submit guard ---------- */
+    document.getElementById("dispatchForm").addEventListener("submit", function (e) {
+        let bad = false;
+        document.querySelectorAll(".total-entered-display").forEach(function (display) {
+            const prefix = display.dataset.prefix;
+            const table  = document.getElementById(`table_${prefix}`);
+            if (!table) return;
+            let total = 0;
+            const max = parseFloat(display.dataset.max) || 0;
+            table.querySelectorAll("tbody tr.batch-row").forEach(function (row) {
+                const del = row.querySelector('input[name$="-DELETE"]');
+                if (del && del.checked) return;
+                const qty = row.querySelector('input[name$="-quantity"]');
+                if (qty) {
+                    const v = parseFloat(qty.value);
+                    if (!isNaN(v)) total += v;
+                }
+            });
+            if (total > max) bad = true;
+        });
+
+        if (bad) {
+            e.preventDefault();
+            alert("Total quantity exceeds the required dispatch quantity for one or more products. Please correct the highlighted values.");
+            return false;
+        }
+
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+    });
+});
+</script>
+{% endblock %}
+
+
